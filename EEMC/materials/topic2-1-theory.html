@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Модели Django и ORM | Фреймворк Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/django.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#overview" class="nav-link">Обзор</a>
+                    <a href="#models" class="nav-link">Модели</a>
+                    <a href="#orm" class="nav-link">ORM</a>
+                    <a href="#migrations" class="nav-link">Миграции</a>
+                    <a href="#examples" class="nav-link">Примеры</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic1-questions.html">Введение в Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Модели и ORM</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Модели Django и система ORM</h1>
+            <p class="theory-subtitle">Раздел 2: Работа с данными в Django</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section id="overview" class="content-section">
+                <h2 class="section-heading">📚 Введение в модели Django</h2>
+                <div class="text-content">
+                    <p>Модели в Django — это основа для работы с данными в веб-приложении. Они представляют собой Python-классы, которые определяют структуру данных и взаимодействуют с базой данных через систему ORM (Object-Relational Mapping).</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основные принципы:</strong>
+                        <ul>
+                            <li>Каждая модель соответствует таблице в базе данных</li>
+                            <li>Атрибуты модели соответствуют полям таблицы</li>
+                            <li>Объекты модели соответствуют строкам в таблице</li>
+                            <li>Связи между моделями определяют отношения между таблицами</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Создание моделей -->
+            <section id="models" class="content-section">
+                <h2 class="section-heading">🗂️ Создание моделей</h2>
+                
+                <div class="text-content">
+                    <h3>Базовый пример модели</h3>
+                    <p>Рассмотрим создание модели для блога:</p>
+                    
+                    <div class="code-example">
+                        <h4>blog/models.py</h4>
+                        <pre><code class="language-python">from django.db import models
+from django.contrib.auth.models import User
+
+class Category(models.Model):
+    """Модель категории статей"""
+    name = models.CharField(max_length=100, verbose_name="Название")
+    slug = models.SlugField(max_length=100, unique=True, verbose_name="URL")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    
+    class Meta:
+        verbose_name = "Категория"
+        verbose_name_plural = "Категории"
+        ordering = ['name']
+    
+    def __str__(self):
+        return self.name
+
+class Article(models.Model):
+    """Модель статьи блога"""
+    STATUS_CHOICES = [
+        ('draft', 'Черновик'),
+        ('published', 'Опубликовано'),
+        ('archived', 'В архиве'),
+    ]
+    
+    title = models.CharField(max_length=200, verbose_name="Заголовок")
+    content = models.TextField(verbose_name="Содержание")
+    category = models.ForeignKey(
+        Category, 
+        on_delete=models.CASCADE, 
+        related_name='articles',
+        verbose_name="Категория"
+    )
+    author = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        verbose_name="Автор"
+    )
+    status = models.CharField(
+        max_length=20, 
+        choices=STATUS_CHOICES, 
+        default='draft',
+        verbose_name="Статус"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
+    published_at = models.DateTimeField(
+        null=True, 
+        blank=True, 
+        verbose_name="Дата публикации"
+    )
+    views = models.PositiveIntegerField(default=0, verbose_name="Просмотры")
+    
+    class Meta:
+        verbose_name = "Статья"
+        verbose_name_plural = "Статьи"
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['-created_at']),
+            models.Index(fields=['status', 'published_at']),
+        ]
+    
+    def __str__(self):
+        return self.title
+    
+    def publish(self):
+        """Метод для публикации статьи"""
+        self.status = 'published'
+        self.published_at = timezone.now()
+        self.save()</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Типы полей -->
+            <section id="field-types" class="content-section">
+                <h2 class="section-heading">🏷️ Типы полей моделей</h2>
+                
+                <div class="table-container">
+                    <table class="theory-table">
+                        <thead>
+                            <tr>
+                                <th>Тип поля</th>
+                                <th>Описание</th>
+                                <th>Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>CharField</code></td>
+                                <td>Строковое поле с ограничением длины</td>
+                                <td><code>title = CharField(max_length=200)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>TextField</code></td>
+                                <td>Текстовое поле большой длины</td>
+                                <td><code>content = TextField()</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>IntegerField</code></td>
+                                <td>Целочисленное поле</td>
+                                <td><code>views = IntegerField(default=0)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>DateTimeField</code></td>
+                                <td>Поле даты и времени</td>
+                                <td><code>created_at = DateTimeField(auto_now_add=True)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>ForeignKey</code></td>
+                                <td>Связь "многие к одному"</td>
+                                <td><code>author = ForeignKey(User)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>ManyToManyField</code></td>
+                                <td>Связь "многие ко многим"</td>
+                                <td><code>tags = ManyToManyField(Tag)</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>BooleanField</code></td>
+                                <td>Логическое поле</td>
+                                <td><code>is_published = BooleanField(default=False)</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ORM Django -->
+            <section id="orm" class="content-section">
+                <h2 class="section-heading">🔍 Работа с Django ORM</h2>
+                
+                <div class="text-content">
+                    <h3>Основные операции с данными</h3>
+                    
+                    <div class="code-example">
+                        <h4>Создание объектов</h4>
+                        <pre><code class="language-python"># Создание категории
+category = Category.objects.create(
+    name="Программирование",
+    slug="programming"
+)
+
+# Создание статьи
+article = Article.objects.create(
+    title="Первая статья",
+    content="Текст статьи...",
+    category=category,
+    author=user,
+    status='published'
+)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Чтение данных (запросы)</h4>
+                        <pre><code class="language-python"># Получить все статьи
+articles = Article.objects.all()
+
+# Получить опубликованные статьи
+published_articles = Article.objects.filter(status='published')
+
+# Получить конкретную статью
+article = Article.objects.get(id=1)
+
+# Сортировка и ограничение
+recent_articles = Article.objects.order_by('-created_at')[:5]
+
+# Агрегация
+from django.db.models import Count, Avg
+category_stats = Category.objects.annotate(
+    article_count=Count('articles')
+)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Обновление данных</h4>
+                        <pre><code class="language-python"># Обновление одного объекта
+article = Article.objects.get(id=1)
+article.title = "Новое название"
+article.save()
+
+# Массовое обновление
+Article.objects.filter(status='draft').update(status='published')
+
+# Увеличение счетчика
+Article.objects.filter(id=1).update(views=models.F('views') + 1)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Удаление данных</h4>
+                        <pre><code class="language-python"># Удаление одного объекта
+article = Article.objects.get(id=1)
+article.delete()
+
+# Массовое удаление
+Article.objects.filter(status='archived').delete()</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Миграции -->
+            <section id="migrations" class="content-section">
+                <h2 class="section-heading">🔄 Миграции базы данных</h2>
+                
+                <div class="text-content">
+                    <p>Миграции в Django — это система управления изменениями схемы базы данных.</p>
+                    
+                    <div class="code-example">
+                        <h4>Команды для работы с миграциями</h4>
+                        <pre><code class="language-bash"># Создание миграций
+python manage.py makemigrations blog
+
+# Просмотр SQL-запроса миграции
+python manage.py sqlmigrate blog 0001
+
+# Применение миграций
+python manage.py migrate
+
+# Откат миграций
+python manage.py migrate blog 0001
+
+# Список примененных миграций
+python manage.py showmigrations</code></pre>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>📌 Лучшие практики миграций:</strong>
+                        <ul>
+                            <li>Всегда создавайте миграции после изменения моделей</li>
+                            <li>Тестируйте миграции на тестовой базе данных</li>
+                            <li>Используйте версионирование миграций в системе контроля версий</li>
+                            <li>Не редактируйте выполненные миграции вручную</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Практические примеры -->
+            <section id="examples" class="content-section">
+                <h2 class="section-heading">💡 Практические примеры</h2>
+                
+                <div class="code-example">
+                    <h4>Пример 1: Расширенная модель с методами</h4>
+                    <pre><code class="language-python">class Comment(models.Model):
+    article = models.ForeignKey(
+        Article, 
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_approved = models.BooleanField(default=False)
+    
+    def approve(self):
+        """Одобрить комментарий"""
+        self.is_approved = True
+        self.save()
+    
+    @property
+    def short_text(self):
+        """Сокращенный текст комментария"""
+        if len(self.text) > 100:
+            return self.text[:97] + "..."
+        return self.text
+    
+    @classmethod
+    def get_recent_comments(cls, count=10):
+        """Получить последние комментарии"""
+        return cls.objects.filter(
+            is_approved=True
+        ).order_by('-created_at')[:count]</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <h4>Пример 2: Сложные запросы с Q-объектами</h4>
+                    <pre><code class="language-python">from django.db.models import Q
+
+# Поиск статей по нескольким критериям
+search_results = Article.objects.filter(
+    Q(title__icontains='django') | 
+    Q(content__icontains='django'),
+    status='published',
+    category__name='Программирование'
+).select_related('author', 'category').prefetch_related('tags')</code></pre>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic1-questions.html" class="nav-button prev">← Вопросы по Django</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic2-questions.html" class="nav-button next">Вопросы по моделям →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Модели и ORM.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+</body>
+</html>

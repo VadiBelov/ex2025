@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поля моделей и их типы | Django ORM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#field-types" class="nav-link">Типы полей</a>
+                    <a href="#common-fields" class="nav-link">Основные поля</a>
+                    <a href="#relations" class="nav-link">Связи</a>
+                    <a href="#options" class="nav-link">Параметры</a>
+                    <a href="#examples" class="nav-link">Примеры</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic2-1-theory.html">Раздел 2: Модели Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Поля моделей и их типы</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Поля моделей и их типы</h1>
+            <p class="theory-subtitle">Изучаем различные типы полей моделей Django ORM и их параметры</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение</h2>
+                <div class="content-box">
+                    <p>Поля моделей в Django определяют структуру данных в базе данных. Каждое поле соответствует столбцу в таблице базы данных и определяет тип хранимых данных, ограничения и поведение.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Важно:</strong> Определение полей модели автоматически создаёт соответствующие SQL-таблицы при применении миграций.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Основные типы полей -->
+            <section id="field-types" class="content-section">
+                <h2 class="section-heading">🔤 Основные типы полей</h2>
+                
+                <div class="definition-box">
+                    <h3>Текстовые поля</h3>
+                    <div class="field-list">
+                        <div class="field-item">
+                            <h4>CharField</h4>
+                            <p>Для коротких текстовых строк. <strong>Обязательный параметр:</strong> max_length</p>
+                            <pre><code class="language-python">name = models.CharField(max_length=100)</code></pre>
+                        </div>
+                        
+                        <div class="field-item">
+                            <h4>TextField</h4>
+                            <p>Для длинных текстов без ограничения длины</p>
+                            <pre><code class="language-python">description = models.TextField()</code></pre>
+                        </div>
+                        
+                        <div class="field-item">
+                            <h4>EmailField</h4>
+                            <p>Для email-адресов с автоматической валидацией</p>
+                            <pre><code class="language-python">email = models.EmailField(max_length=254)</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="definition-box">
+                    <h3>Числовые поля</h3>
+                    <div class="field-list">
+                        <div class="field-item">
+                            <h4>IntegerField</h4>
+                            <p>Целочисленные значения</p>
+                            <pre><code class="language-python">age = models.IntegerField()</code></pre>
+                        </div>
+                        
+                        <div class="field-item">
+                            <h4>FloatField</h4>
+                            <p>Числа с плавающей точкой</p>
+                            <pre><code class="language-python">price = models.FloatField()</code></pre>
+                        </div>
+                        
+                        <div class="field-item">
+                            <h4>DecimalField</h4>
+                            <p>Десятичные числа с фиксированной точностью. <strong>Параметры:</strong> max_digits, decimal_places</p>
+                            <pre><code class="language-python">total = models.DecimalField(max_digits=10, decimal_places=2)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Распространенные поля -->
+            <section id="common-fields" class="content-section">
+                <h2 class="section-heading">📅 Распространённые поля</h2>
+                
+                <div class="field-grid">
+                    <div class="field-card">
+                        <h3>BooleanField</h3>
+                        <p>Логическое значение (True/False)</p>
+                        <pre><code class="language-python">is_active = models.BooleanField(default=True)</code></pre>
+                    </div>
+                    
+                    <div class="field-card">
+                        <h3>DateField</h3>
+                        <p>Дата (без времени)</p>
+                        <pre><code class="language-python">birth_date = models.DateField()</code></pre>
+                    </div>
+                    
+                    <div class="field-card">
+                        <h3>DateTimeField</h3>
+                        <p>Дата и время</p>
+                        <pre><code class="language-python">created_at = models.DateTimeField(auto_now_add=True)</code></pre>
+                    </div>
+                    
+                    <div class="field-card">
+                        <h3>FileField</h3>
+                        <p>Поле для загрузки файлов</p>
+                        <pre><code class="language-python">document = models.FileField(upload_to='documents/')</code></pre>
+                    </div>
+                    
+                    <div class="field-card">
+                        <h3>ImageField</h3>
+                        <p>Поле для изображений (требуется Pillow)</p>
+                        <pre><code class="language-python">photo = models.ImageField(upload_to='photos/')</code></pre>
+                    </div>
+                    
+                    <div class="field-card">
+                        <h3>URLField</h3>
+                        <p>Для URL-адресов</p>
+                        <pre><code class="language-python">website = models.URLField(max_length=200)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Поля связей -->
+            <section id="relations" class="content-section">
+                <h2 class="section-heading">🔗 Поля связей (Relationships)</h2>
+                
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Тип связи</th>
+                                <th>Описание</th>
+                                <th>Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>ForeignKey</strong></td>
+                                <td>Связь "многие к одному"</td>
+                                <td><code>author = models.ForeignKey(User, on_delete=models.CASCADE)</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>ManyToManyField</strong></td>
+                                <td>Связь "многие ко многим"</td>
+                                <td><code>tags = models.ManyToManyField(Tag)</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>OneToOneField</strong></td>
+                                <td>Связь "один к одному"</td>
+                                <td><code>profile = models.OneToOneField(Profile, on_delete=models.CASCADE)</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="info-box">
+                    <strong>💡 Подсказка:</strong> Параметр <code>on_delete</code> обязателен для ForeignKey и OneToOneField. Он определяет поведение при удалении связанного объекта.
+                </div>
+            </section>
+
+            <!-- Общие параметры полей -->
+            <section id="options" class="content-section">
+                <h2 class="section-heading">⚙️ Общие параметры полей</h2>
+                
+                <div class="options-list">
+                    <div class="option-item">
+                        <h4>null</h4>
+                        <p>Разрешает NULL в базе данных (по умолчанию False)</p>
+                        <pre><code class="language-python">null=True</code></pre>
+                    </div>
+                    
+                    <div class="option-item">
+                        <h4>blank</h4>
+                        <p>Разрешает пустое значение в формах (по умолчанию False)</p>
+                        <pre><code class="language-python">blank=True</code></pre>
+                    </div>
+                    
+                    <div class="option-item">
+                        <h4>default</h4>
+                        <p>Значение по умолчанию</p>
+                        <pre><code class="language-python">default='draft'</code></pre>
+                    </div>
+                    
+                    <div class="option-item">
+                        <h4>choices</h4>
+                        <p>Ограничивает возможные значения</p>
+                        <pre><code class="language-python">
+STATUS_CHOICES = [
+    ('draft', 'Черновик'),
+    ('published', 'Опубликовано'),
+]
+status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+                        </code></pre>
+                    </div>
+                    
+                    <div class="option-item">
+                        <h4>unique</h4>
+                        <p>Уникальность значения в таблице</p>
+                        <pre><code class="language-python">unique=True</code></pre>
+                    </div>
+                    
+                    <div class="option-item">
+                        <h4>verbose_name</h4>
+                        <p>Человекочитаемое имя поля</p>
+                        <pre><code class="language-python">verbose_name='Имя пользователя'</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Пример модели -->
+            <section id="examples" class="content-section">
+                <h2 class="section-heading">📝 Пример полной модели</h2>
+                
+                <div class="code-example">
+                    <h4>Модель статьи блога</h4>
+                    <pre><code class="language-python">from django.db import models
+from django.contrib.auth.models import User
+
+class Article(models.Model):
+    # Текстовые поля
+    title = models.CharField(max_length=200, verbose_name='Заголовок')
+    content = models.TextField(verbose_name='Содержание')
+    slug = models.SlugField(max_length=200, unique=True)
+    
+    # Дата и время
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
+    published_date = models.DateField(null=True, blank=True, verbose_name='Дата публикации')
+    
+    # Статус с выбором
+    STATUS_CHOICES = [
+        ('draft', 'Черновик'),
+        ('review', 'На проверке'),
+        ('published', 'Опубликовано'),
+        ('archived', 'В архиве'),
+    ]
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='draft',
+        verbose_name='Статус'
+    )
+    
+    # Связи
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='articles',
+        verbose_name='Автор'
+    )
+    category = models.ForeignKey(
+        'Category',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='Категория'
+    )
+    tags = models.ManyToManyField('Tag', blank=True, verbose_name='Теги')
+    
+    # Логическое поле
+    is_featured = models.BooleanField(default=False, verbose_name='Рекомендуемая')
+    
+    # Методы модели
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        verbose_name = 'Статья'
+        verbose_name_plural = 'Статьи'
+        ordering = ['-created_at']</code></pre>
+                </div>
+                
+                <div class="info-box success">
+                    <strong>✅ Совет:</strong> Всегда добавляйте метод <code>__str__</code> для удобного отображения объектов в админке и дебаге.
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic2-1-theory.html" class="nav-button prev">← Основы моделей Django</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic2-3-theory.html" class="nav-button next">Метаданные моделей и менеджеры →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Поля моделей и их типы.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

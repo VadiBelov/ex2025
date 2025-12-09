@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 1.1 - Философия и преимущества Django | Веб-разработка на Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#what-is-django" class="nav-link">Что такое Django</a>
+                    <a href="#philosophy" class="nav-link">Философия Django</a>
+                    <a href="#advantages" class="nav-link">Преимущества</a>
+                    <a href="#architecture" class="nav-link">Архитектура MVT</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="#">Раздел 1</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Тема 1.1</span>
+        </div>
+
+        <!-- Заголовок темы -->
+        <header class="theory-header">
+            <h1 class="theory-title">Тема 1.1: Философия и преимущества Django</h1>
+            <p class="theory-subtitle">Знакомство с фреймворком, принципы разработки, история и сферы применения</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Секция 1: Что такое Django -->
+            <section id="what-is-django" class="content-section">
+                <h2 class="section-heading">Что такое Django?</h2>
+                
+                <div class="text-content">
+                    <p><strong>Django</strong> — это высокоуровневый веб-фреймворк на языке Python, который следует философии "батарейки включены" (batteries-included). Фреймворк был создан в 2005 году и назван в честь джазового гитариста Джанго Рейнхардта.</p>
+
+                    <div class="info-box">
+                        <strong>📌 Интересный факт:</strong> Django был разработан для управления новостными сайтами в газете Lawrence Journal-World. Его создатели — Эдриан Холовати и Саймон Уиллисон.
+                    </div>
+
+                    <p>Django позволяет быстро создавать безопасные и поддерживаемые веб-приложения. Он предоставляет готовые решения для типовых задач веб-разработки и следует принципам DRY (Don't Repeat Yourself) и "соглашения вместо конфигураций".</p>
+
+                    <div class="image-container">
+                        <img src="../images/django-logo.svg" alt="Логотип Django" class="theory-image">
+                        <p class="image-caption">Рис. 1.1 - Логотип фреймворка Django</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 2: Философия Django -->
+            <section id="philosophy" class="content-section">
+                <h2 class="section-heading">Философия Django</h2>
+                
+                <div class="text-content">
+                    <h3>Ключевые принципы разработки:</h3>
+                    
+                    <ul class="content-list">
+                        <li><strong>Быстрая разработка</strong> — Django создан для того, чтобы помочь разработчикам как можно быстрее переходить от концепции к завершенному проекту</li>
+                        <li><strong>Чистый и прагматичный дизайн</strong> — код должен быть понятным, поддерживаемым и повторно используемым</li>
+                        <li><strong>Безопасность по умолчанию</strong> — Django помогает разработчикам избегать многих распространенных ошибок безопасности</li>
+                        <li><strong>Масштабируемость</strong> — архитектура позволяет эффективно масштабировать приложения под высокие нагрузки</li>
+                        <li><strong>Универсальность</strong> — подходит для создания практически любого типа веб-сайтов</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <strong>⚠️ Важно:</strong> Django не подходит для всех типов проектов. Для микросервисных архитектур или реального времени (websockets) могут быть более подходящие инструменты.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 3: Преимущества Django -->
+            <section id="advantages" class="content-section">
+                <h2 class="section-heading">Преимущества Django</h2>
+                
+                <div class="text-content">
+                    <p>Основные преимущества, которые делают Django популярным выбором для веб-разработки:</p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h4>🚀 Быстрая разработка</h4>
+                            <p>Готовые компоненты и автоматизация типовых задач ускоряют процесс разработки в 2-3 раза</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>🛡️ Встроенная безопасность</h4>
+                            <p>Защита от XSS, CSRF, SQL-инъекций, кликджекинга "из коробки"</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>📦 "Батарейки включены"</h4>
+                            <p>Админ-панель, система аутентификации, ORM, кэширование и многое другое</p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>🐍 Мощь Python</h4>
+                            <p>Все преимущества Python: читаемость, большое сообщество, богатые библиотеки</p>
+                        </div>
+                    </div>
+
+                    <h3>Кто использует Django?</h3>
+                    
+                    <div class="companies-list">
+                        <div class="company-item">
+                            <strong>Instagram</strong> — социальная сеть для обмена фото и видео
+                        </div>
+                        <div class="company-item">
+                            <strong>Pinterest</strong> — платформа для поиска и сохранения идей
+                        </div>
+                        <div class="company-item">
+                            <strong>Spotify</strong> — музыкальный стриминговый сервис
+                        </div>
+                        <div class="company-item">
+                            <strong>NASA</strong> — некоторые проекты американского космического агентства
+                        </div>
+                        <div class="company-item">
+                            <strong>YouTube</strong> — отдельные компоненты (ранее)
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 4: Архитектура MVT -->
+            <section id="architecture" class="content-section">
+                <h2 class="section-heading">Архитектура MVT (Model-View-Template)</h2>
+                
+                <div class="text-content">
+                    <p>Django использует архитектурный паттерн MVT, который является вариацией классического MVC:</p>
+
+                    <div class="architecture-diagram">
+                        <div class="mvt-component">
+                            <h4>Модель (Model)</h4>
+                            <p>Определяет структуру данных и бизнес-логику</p>
+                            <pre><code class="language-python">class Product(models.Model):
+    name = models.CharField(max_length=100)
+    price = models.DecimalField(max_digits=10, decimal_places=2)</code></pre>
+                        </div>
+                        
+                        <div class="mvt-component">
+                            <h4>Представление (View)</h4>
+                            <p>Обрабатывает запросы и возвращает ответы</p>
+                            <pre><code class="language-python">def product_list(request):
+    products = Product.objects.all()
+    return render(request, 'products/list.html', 
+                  {'products': products})</code></pre>
+                        </div>
+                        
+                        <div class="mvt-component">
+                            <h4>Шаблон (Template)</h4>
+                            <p>Определяет, как данные отображаются пользователю</p>
+                            <pre><code class="language-html">{% for product in products %}
+    <div class="product">
+        {{ product.name }} - {{ product.price }}
+    </div>
+{% endfor %}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>💡 Важно понимать:</strong> В Django "View" соответствует "Controller" в MVC, а "Template" соответствует "View". Это основное отличие терминологии.
+                    </div>
+
+                    <h3>Рабочий процесс (Workflow):</h3>
+                    <ol class="content-list numbered">
+                        <li>Пользователь отправляет запрос на URL</li>
+                        <li>Django находит соответствующее представление (View) в urls.py</li>
+                        <li>Представление обращается к модели (Model) за данными</li>
+                        <li>Модель взаимодействует с базой данных через ORM</li>
+                        <li>Данные передаются в шаблон (Template)</li>
+                        <li>Шаблон рендерит HTML-страницу</li>
+                        <li>Ответ отправляется пользователю</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Секция 5: Первый пример кода -->
+            <section id="first-example" class="content-section">
+                <h2 class="section-heading">Первый пример: Простое приложение</h2>
+                
+                <div class="text-content">
+                    <p>Давайте посмотрим на минимальный пример Django-приложения:</p>
+
+                    <div class="code-example">
+                        <h4>Минимальная структура проекта Django</h4>
+                        <pre><code class="language-python"># Проектная структура:
+# myproject/
+# ├── manage.py          # Утилита управления проектом
+# ├── myproject/         # Настройки проекта
+# │   ├── __init__.py
+# │   ├── settings.py    # Конфигурация
+# │   ├── urls.py        # Маршрутизация URL
+# │   └── wsgi.py        # WSGI конфигурация
+# └── myapp/             # Приложение
+#     ├── __init__.py
+#     ├── admin.py       # Админ-панель
+#     ├── apps.py        # Конфигурация приложения
+#     ├── models.py      # Модели данных
+#     ├── tests.py       # Тесты
+#     ├── views.py       # Представления
+#     └── urls.py        # Маршруты приложения</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Простое представление (views.py)</h4>
+                        <pre><code class="language-python">from django.http import HttpResponse
+from django.shortcuts import render
+import datetime
+
+def hello_world(request):
+    """Простое представление, возвращающее 'Hello, World!'"""
+    return HttpResponse("Hello, World!")
+
+def current_time(request):
+    """Представление, показывающее текущее время"""
+    now = datetime.datetime.now()
+    return HttpResponse(f"Текущее время: {now.strftime('%H:%M:%S')}")
+
+def home_page(request):
+    """Представление с использованием шаблона"""
+    context = {
+        'title': 'Главная страница',
+        'message': 'Добро пожаловать в Django!',
+        'year': datetime.datetime.now().year
+    }
+    return render(request, 'home.html', context)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Маршрутизация (urls.py)</h4>
+                        <pre><code class="language-python">from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home_page, name='home'),
+    path('hello/', views.hello_world, name='hello'),
+    path('time/', views.current_time, name='current_time'),
+]</code></pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Панель навигации между темами -->
+        <div class="theory-navigation">
+            <a href="../index.html" class="nav-button prev">← На главную</a>
+            <a href="topic1-2-theory.html" class="nav-button next">Следующая тема: Настройка окружения →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Веб-разработка на Django". Материал подготовлен для учебных целей.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+</body>
+</html>

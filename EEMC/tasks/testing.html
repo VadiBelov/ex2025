@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование | Веб-разработка на Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+</head>
+<body>
+<div class="container">
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">← На главную</a>
+            <div class="nav-links">
+                <a href="#test" class="nav-link">Тест</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs">
+        <a href="../index.html">Главная</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Тестирование по всем разделам</span>
+    </div>
+
+    <!-- Заголовок -->
+    <header class="theory-header">
+        <h1 class="theory-title">Тест по веб-разработке на Django</h1>
+        <p class="theory-subtitle">Ответьте на все вопросы, затем нажмите кнопку «Проверить результат».</p>
+    </header>
+
+    <main class="theory-content" id="test">
+        <section class="content-section">
+            <h2 class="section-heading">🧪 Тестирование знаний по Django</h2>
+
+            <div class="info-box">
+                <strong>📌 Инструкция:</strong> выберите один вариант ответа для каждого вопроса. После проверки теста
+                вы увидите количество правильных ответов и процент. Вопросы будут подсвечены зелёным (верно)
+                или красным (ошибка).
+            </div>
+
+            <div class="warning-box">
+                <strong>Внимание: </strong>Для успешного прохождения теста необходимо дать 60% правильных ответов.
+            </div>
+
+            <div class="questions-container">
+
+                <!-- Вопрос 1 -->
+                <div class="question-item" id="question-1">
+                    <div class="question-header">
+                        <div class="question-number">1</div>
+                        <p class="question-text">
+                            Какой паттерн архитектуры является основой для Django?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q1" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">MVC (Model-View-Controller)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q1" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">MVT (Model-View-Template)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q1" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">MVP (Model-View-Presenter)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q1" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">MVVM (Model-View-ViewModel)</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 2 -->
+                <div class="question-item" id="question-2">
+                    <div class="question-header">
+                        <div class="question-number">2</div>
+                        <p class="question-text">
+                            Какая команда используется для создания нового приложения (app) в Django?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q2" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">python manage.py newapp myapp</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q2" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">django-admin createapp myapp</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q2" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">python manage.py startapp myapp</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q2" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">django-admin makemigrations myapp</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 3 -->
+                <div class="question-item" id="question-3">
+                    <div class="question-header">
+                        <div class="question-number">3</div>
+                        <p class="question-text">
+                            Какой метод QuerySet используется для получения одного объекта по ID?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q3" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">filter()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q3" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">get()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q3" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">find()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q3" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">fetch()</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 4 -->
+                <div class="question-item" id="question-4">
+                    <div class="question-header">
+                        <div class="question-number">4</div>
+                        <p class="question-text">
+                            В каком файле производится основная настройка маршрутизации (URL) для отдельного приложения?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q4" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">settings.py</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q4" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">views.py</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q4" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">urls.py</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q4" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">routing.py</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 5 -->
+                <div class="question-item" id="question-5">
+                    <div class="question-header">
+                        <div class="question-number">5</div>
+                        <p class="question-text">
+                            Какой тег Django Template Language используется для организации цикла?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q5" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">{% loop %}</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q5" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">{% while %}</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q5" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">{% for ... in ... %}</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q5" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">{% cycle %}</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 6 -->
+                <div class="question-item" id="question-6">
+                    <div class="question-header">
+                        <div class="question-number">6</div>
+                        <p class="question-text">
+                            Для чего в форму Django, отправляемую методом POST, обязательно добавляется тег <code>{% csrf_token %}</code>?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q6" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">Для кэширования данных</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q6" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">Для защиты от межсайтовой подделки запроса (CSRF)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q6" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">Для валидации полей формы</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q6" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">Для красивого отображения формы</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 7 -->
+                <div class="question-item" id="question-7">
+                    <div class="question-header">
+                        <div class="question-number">7</div>
+                        <p class="question-text">
+                            Какой класс Django REST Framework (DRF) автоматически предоставляет полный набор действий CRUD для модели?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q7" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">APIView</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q7" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">GenericAPIView</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q7" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">ModelViewSet</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q7" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">ViewSet</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 8 -->
+                <div class="question-item" id="question-8">
+                    <div class="question-header">
+                        <div class="question-number">8</div>
+                        <p class="question-text">
+                            Какой метод формы Django проверяет корректность введённых данных и возвращает <code>True</code> или <code>False</code>?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q8" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">validate()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q8" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">is_valid()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q8" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">check()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q8" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">clean()</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 9 -->
+                <div class="question-item" id="question-9">
+                    <div class="question-header">
+                        <div class="question-number">9</div>
+                        <p class="question-text">
+                            Какой декоратор используется для ограничения доступа к представлению только для авторизованных пользователей?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q9" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">@login_required</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q9" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">@auth_only</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q9" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">@permission_required</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q9" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">@user_check</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 10 -->
+                <div class="question-item" id="question-10">
+                    <div class="question-header">
+                        <div class="question-number">10</div>
+                        <p class="question-text">
+                            Какой инструмент DRF автоматически генерирует URL-адреса для всех действий <code>ViewSet</code>?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q10" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">URLManager</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q10" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">Controller</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q10" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">Router</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q10" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">Dispatcher</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 11 -->
+                <div class="question-item" id="question-11">
+                    <div class="question-header">
+                        <div class="question-number">11</div>
+                        <p class="question-text">
+                            Какой метод ORM позволяет получить объект или вернуть <code>None</code>, если объект не найден (без вызова исключения)?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q11" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">filter()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q11" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">get()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q11" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">first()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q11" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">exists()</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 12 -->
+                <div class="question-item" id="question-12">
+                    <div class="question-header">
+                        <div class="question-number">12</div>
+                        <p class="question-text">
+                            Какой механизм Django позволяет создавать версионные скрипты для изменения структуры базы данных?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q12" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">Скрипты развёртывания</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q12" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">Миграции (Migrations)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q12" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">Сигналы (Signals)</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q12" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">Транзакции</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 13 -->
+                <div class="question-item" id="question-13">
+                    <div class="question-header">
+                        <div class="question-number">13</div>
+                        <p class="question-text">
+                            Какое поле модели Django используется для связи «один-ко-многим» (например, Автор → Статья)?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q13" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">OneToOneField</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q13" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">ManyToManyField</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q13" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">ForeignKey</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q13" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">OneToManyField</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 14 -->
+                <div class="question-item" id="question-14">
+                    <div class="question-header">
+                        <div class="question-number">14</div>
+                        <p class="question-text">
+                            Как в шаблоне подключить статический CSS-файл из директории <code>static/</code>?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q14" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">&lt;link href="static/style.css"&gt;</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q14" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">{% load static %} и &lt;link href="{% static 'style.css' %}"&gt;</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q14" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">{{STATIC_URL}}/style.css</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q14" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">&lt;link href="{{ 'style.css'|static }}"&gt;</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 15 -->
+                <div class="question-item" id="question-15">
+                    <div class="question-header">
+                        <div class="question-number">15</div>
+                        <p class="question-text">
+                            Какой класс DRF является основой для создания сериализатора на базе модели?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q15" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">Serializer</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q15" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">ModelSerializer</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q15" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">FormSerializer</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q15" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">ObjectSerializer</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 16 -->
+                <div class="question-item" id="question-16">
+                    <div class="question-header">
+                        <div class="question-number">16</div>
+                        <p class="question-text">
+                            Какой HTTP-метод в RESTful API обычно соответствует операции обновления всего объекта?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q16" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">GET</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q16" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">POST</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q16" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">PUT</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q16" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">DELETE</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 17 -->
+                <div class="question-item" id="question-17">
+                    <div class="question-header">
+                        <div class="question-number">17</div>
+                        <p class="question-text">
+                            Какое значение по умолчанию имеет параметр поля модели <code>null</code>?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q17" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">True</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q17" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">False</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q17" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">None</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q17" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">Зависит от типа поля</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 18 -->
+                <div class="question-item" id="question-18">
+                    <div class="question-header">
+                        <div class="question-number">18</div>
+                        <p class="question-text">
+                            Какой класс <code>permission</code> DRF разрешает любые действия только аутентифицированным пользователям?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q18" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">AllowAny</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q18" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">IsAdminUser</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q18" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">IsAuthenticated</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q18" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">IsAuthenticatedOrReadOnly</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 19 -->
+                <div class="question-item" id="question-19">
+                    <div class="question-header">
+                        <div class="question-number">19</div>
+                        <p class="question-text">
+                            Как в сериализаторе DRF можно обозначить поле, которое должно использоваться только для записи (например, пароль)?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q19" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">Указать read_only=True</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q19" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">Указать write_only=True</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q19" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">Использовать метод create()</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q19" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">Исключить его из fields</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Вопрос 20 -->
+                <div class="question-item" id="question-20">
+                    <div class="question-header">
+                        <div class="question-number">20</div>
+                        <p class="question-text">
+                            Какой командой запускается встроенный сервер для разработки Django?
+                        </p>
+                    </div>
+                    <div class="question-answer">
+                        <ul class="options-list">
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q20" value="A">
+                                    <span class="option-letter">A.</span>
+                                    <span class="option-text">python manage.py runserver</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q20" value="B">
+                                    <span class="option-letter">B.</span>
+                                    <span class="option-text">django-admin serve</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q20" value="C">
+                                    <span class="option-letter">C.</span>
+                                    <span class="option-text">python server.py</span>
+                                </label>
+                            </li>
+                            <li class="option-item">
+                                <label class="option-label">
+                                    <input type="radio" name="q20" value="D">
+                                    <span class="option-letter">D.</span>
+                                    <span class="option-text">manage.py start</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Кнопка проверки и результат -->
+            <div class="test-controls">
+                <button class="check-button" id="check-test">Проверить результат</button>
+
+                <div class="result-box" id="test-result">
+                    <strong>Результат теста:</strong>
+                    <div class="result-details" id="result-text"></div>
+
+                    <div class="legend-box">
+                        <span class="legend-mark">
+                            <span class="legend-color correct"></span>
+                            — вопрос с правильным ответом
+                        </span>
+                        <span class="legend-mark">
+                            <span class="legend-color incorrect"></span>
+                            — вопрос с неправильным ответом или без ответа
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Навигация -->
+    <div class="theory-navigation">
+        <a href="prac-tasks.html" class="nav-button prev">← Практические задания</a>
+        <a href="../index.html" class="nav-button home">На главную</a>
+    </div>
+
+    <footer class="theory-footer">
+        <p>&copy; 2025 ЭУМК "Веб-разработка на Django". Тестирование.</p>
+    </footer>
+</div>
+
+<script src="../js/test.js"></script>
+</body>
+</html>

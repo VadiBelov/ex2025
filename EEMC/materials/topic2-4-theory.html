@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Миграции | Django ORM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#what-are" class="nav-link">Что такое миграции</a>
+                    <a href="#commands" class="nav-link">Команды</a>
+                    <a href="#workflow" class="nav-link">Рабочий процесс</a>
+                    <a href="#manual" class="nav-link">Ручные миграции</a>
+                    <a href="#rollback" class="nav-link">Откат</a>
+                    <a href="#best-practices" class="nav-link">Практики</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic2-1-theory.html">Раздел 2: Модели Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Миграции</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Миграции в Django</h1>
+            <p class="theory-subtitle">Управление изменениями структуры базы данных в Django проектах</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в миграции</h2>
+                <div class="content-box">
+                    <p><strong>Миграции</strong> в Django — это система управления версиями базы данных. Они позволяют отслеживать изменения моделей и применять их к базе данных, сохраняя данные при обновлении структуры.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основная идея:</strong> Миграции превращают изменения в Python-моделях в SQL-команды для базы данных, обеспечивая безопасное и контролируемое обновление схемы БД.
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h3>✅ Версионность</h3>
+                            <p>Каждое изменение сохраняется как отдельная версия</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>✅ Отслеживание</h3>
+                            <p>История всех изменений базы данных</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>✅ Безопасность</h3>
+                            <p>Минимальный риск потери данных</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>✅ Совместная работа</h3>
+                            <p>Легкое применение изменений в команде</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Что такое миграции -->
+            <section id="what-are" class="content-section">
+                <h2 class="section-heading">🔍 Что такое миграции?</h2>
+                
+                <div class="definition-box">
+                    <h3>Структура миграции</h3>
+                    <p>Миграция — это Python-файл, содержащий две основные части:</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python"># Пример файла миграции: 0001_initial.py
+from django.db import migrations, models
+
+class Migration(migrations.Migration):
+    # Зависимости от других миграций
+    dependencies = [
+        # Указывает, что эта миграция зависит от других
+    ]
+    
+    # Операции, выполняемые при применении миграции
+    operations = [
+        migrations.CreateModel(
+            name='Article',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, 
+                                           primary_key=True, 
+                                           serialize=False, 
+                                           verbose_name='ID')),
+                ('title', models.CharField(max_length=200)),
+                ('content', models.TextField()),
+                ('created_at', models.DateTimeField(auto_now_add=True)),
+            ],
+        ),
+    ]</code></pre>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 Важно:</strong> Файлы миграций находятся в папке <code>migrations/</code> каждого приложения Django. Никогда не удаляйте и не изменяйте созданные миграции вручную!
+                    </div>
+                </div>
+                
+                <div class="comparison-box">
+                    <h3>Автоматические vs Ручные миграции</h3>
+                    <div class="comparison-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Автоматические миграции</th>
+                                    <th>Ручные миграции</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Генерируются Django автоматически</td>
+                                    <td>Создаются разработчиком вручную</td>
+                                </tr>
+                                <tr>
+                                    <td>Для стандартных изменений моделей</td>
+                                    <td>Для сложных операций или кастомного SQL</td>
+                                </tr>
+                                <tr>
+                                    <td>Используют <code>makemigrations</code></td>
+                                    <td>Используют <code>migrations.RunPython</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Безопасны для большинства случаев</td>
+                                    <td>Требуют тщательного тестирования</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Основные команды миграций -->
+            <section id="commands" class="content-section">
+                <h2 class="section-heading">⚡ Основные команды миграций</h2>
+                
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <h3>1. <code>makemigrations</code></h3>
+                        <p>Создание миграций на основе изменений моделей</p>
+                        <pre><code class="language-bash"># Создать миграции для всех приложений
+python manage.py makemigrations
+
+# Создать миграции для конкретного приложения
+python manage.py makemigrations blog
+
+# Создать миграцию с указанием имени
+python manage.py makemigrations --name add_published_field
+
+# Проверить изменения без создания миграций
+python manage.py makemigrations --check</code></pre>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>2. <code>migrate</code></h3>
+                        <p>Применение миграций к базе данных</p>
+                        <pre><code class="language-bash"># Применить все миграции
+python manage.py migrate
+
+# Применить миграции для конкретного приложения
+python manage.py migrate blog
+
+# Применить конкретную миграцию
+python manage.py migrate blog 0002_auto_20240101
+
+# Отобразить список неприменённых миграций
+python manage.py migrate --list</code></pre>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>3. <code>showmigrations</code></h3>
+                        <p>Показать статус миграций</p>
+                        <pre><code class="language-bash"># Показать все миграции и их статус
+python manage.py showmigrations
+
+# Показать миграции конкретного приложения
+python manage.py showmigrations blog
+
+# Показать только применённые миграции
+python manage.py showmigrations --applied
+
+# Показать только неприменённые миграции
+python manage.py showmigrations --unapplied</code></pre>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>4. <code>sqlmigrate</code></h3>
+                        <p>Показать SQL-код миграции</p>
+                        <pre><code class="language-bash"># Показать SQL для конкретной миграции
+python manage.py sqlmigrate blog 0001_initial
+
+# Показать SQL без выполнения
+python manage.py sqlmigrate blog 0002_add_author --database default</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Рабочий процесс с миграциями -->
+            <section id="workflow" class="content-section">
+                <h2 class="section-heading">🔄 Рабочий процесс с миграциями</h2>
+                
+                <div class="workflow-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Изменение модели</h3>
+                            <p>Внесите изменения в файл models.py</p>
+                            <pre><code class="language-python"># Было:
+class Article(models.Model):
+    title = models.CharField(max_length=100)
+    content = models.TextField()
+
+# Стало (добавили новое поле):
+class Article(models.Model):
+    title = models.CharField(max_length=100)
+    content = models.TextField()
+    is_published = models.BooleanField(default=False)  # Новое поле
+    published_date = models.DateField(null=True, blank=True)  # Новое поле</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Создание миграции</h3>
+                            <p>Сгенерируйте файл миграции</p>
+                            <pre><code class="language-bash">python manage.py makemigrations blog</code></pre>
+                            <p>Результат:</p>
+                            <pre><code>Migrations for 'blog':
+  blog/migrations/0002_article_is_published_article_published_date.py
+    - Add field is_published to article
+    - Add field published_date to article</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Проверка SQL</h3>
+                            <p>Посмотрите, какие SQL-команды будут выполнены</p>
+                            <pre><code class="language-bash">python manage.py sqlmigrate blog 0002</code></pre>
+                            <p>Пример вывода:</p>
+                            <pre><code class="language-sql">BEGIN;
+--
+-- Add field is_published to article
+--
+ALTER TABLE "blog_article" 
+ADD COLUMN "is_published" boolean DEFAULT false NOT NULL;
+ALTER TABLE "blog_article" 
+ALTER COLUMN "is_published" DROP DEFAULT;
+
+--
+-- Add field published_date to article
+--
+ALTER TABLE "blog_article" 
+ADD COLUMN "published_date" date NULL;
+
+COMMIT;</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Применение миграции</h3>
+                            <p>Примените миграцию к базе данных</p>
+                            <pre><code class="language-bash">python manage.py migrate blog</code></pre>
+                            <p>Результат:</p>
+                            <pre><code>Operations to perform:
+  Apply all migrations: blog
+Running migrations:
+  Applying blog.0002_article_is_published_article_published_date... OK</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h3>Проверка статуса</h3>
+                            <p>Убедитесь, что миграция применена</p>
+                            <pre><code class="language-bash">python manage.py showmigrations blog</code></pre>
+                            <p>Результат:</p>
+                            <pre><code>blog
+ [X] 0001_initial
+ [X] 0002_article_is_published_article_published_date</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <strong>⚠️ Предупреждение:</strong> Всегда выполняйте миграции на тестовой базе данных перед применением в production! Используйте <code>sqlmigrate</code> для проверки SQL-запросов.
+                </div>
+            </section>
+
+            <!-- Работа с данными в миграциях -->
+            <section id="manual" class="content-section">
+                <h2 class="section-heading">🔧 Работа с данными в миграциях</h2>
+                
+                <div class="content-box">
+                    <h3>Миграции с операциями над данными</h3>
+                    <p>Иногда нужно не только изменить структуру, но и обновить существующие данные. Для этого используются <code>migrations.RunPython</code> операции.</p>
+                    
+                    <div class="code-example">
+                        <h4>Пример: Добавление поля с заполнением данных</h4>
+                        <pre><code class="language-python"># blog/migrations/0003_populate_slug_field.py
+from django.db import migrations
+from django.utils.text import slugify
+
+def populate_slug(apps, schema_editor):
+    """Функция для заполнения поля slug"""
+    Article = apps.get_model('blog', 'Article')
+    
+    for article in Article.objects.all():
+        # Генерируем slug из заголовка
+        article.slug = slugify(article.title)
+        article.save()
+
+def reverse_populate_slug(apps, schema_editor):
+    """Функция для отката (очистка поля slug)"""
+    Article = apps.get_model('blog', 'Article')
+    
+    for article in Article.objects.all():
+        article.slug = ''
+        article.save()
+
+class Migration(migrations.Migration):
+    dependencies = [
+        ('blog', '0002_add_slug_field'),
+    ]
+    
+    operations = [
+        migrations.RunPython(
+            populate_slug,      # Функция для применения
+            reverse_populate_slug,  # Функция для отката
+        ),
+    ]</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Пример: Выполнение сырого SQL</h4>
+                        <pre><code class="language-python"># blog/migrations/0004_update_article_status.py
+from django.db import migrations, models
+
+class Migration(migrations.Migration):
+    dependencies = [
+        ('blog', '0003_populate_slug_field'),
+    ]
+    
+    operations = [
+        migrations.RunSQL(
+            # SQL для применения
+            """
+            UPDATE blog_article 
+            SET status = 'published' 
+            WHERE is_published = true;
+            """,
+            # SQL для отката
+            """
+            UPDATE blog_article 
+            SET status = 'draft' 
+            WHERE status = 'published';
+            """
+        ),
+    ]</code></pre>
+                    </div>
+                    
+                    <div class="info-box warning">
+                        <strong>⚠️ Важно:</strong> Всегда создавайте функцию отката для <code>RunPython</code> операций. Это позволяет безопасно откатывать миграции при необходимости.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Откат миграций -->
+            <section id="rollback" class="content-section">
+                <h2 class="section-heading">↩️ Откат миграций</h2>
+                
+                <div class="rollback-examples">
+                    <div class="example-box">
+                        <h3>Откат к предыдущей миграции</h3>
+                        <pre><code class="language-bash"># Откатить миграции приложения до указанной
+python manage.py migrate blog 0002_auto_20240101
+
+# Откатить все миграции приложения
+python manage.py migrate blog zero
+
+# Откатить миграции для всех приложений
+python manage.py migrate zero</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример рабочего процесса отката</h3>
+                        <pre><code class="language-bash"># Проверить текущий статус
+python manage.py showmigrations blog
+
+# Вывод:
+# blog
+# [X] 0001_initial
+# [X] 0002_add_author
+# [X] 0003_add_slug
+# [X] 0004_add_category
+
+# Откатить до миграции 0002
+python manage.py migrate blog 0002_add_author
+
+# Проверить результат
+python manage.py showmigrations blog
+
+# Вывод после отката:
+# blog
+# [X] 0001_initial
+# [X] 0002_add_author
+# [ ] 0003_add_slug
+# [ ] 0004_add_category</code></pre>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <h3>⚠️ Осторожно с откатом!</h3>
+                        <ul>
+                            <li>Откат может привести к потере данных</li>
+                            <li>Некоторые операции не имеют обратных (например, удаление данных)</li>
+                            <li>Всегда делайте резервную копию базы данных перед откатом</li>
+                            <li>Тестируйте откат на тестовой базе данных</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Лучшие практики -->
+            <section id="best-practices" class="content-section">
+                <h2 class="section-heading">🏆 Лучшие практики работы с миграциями</h2>
+                
+                <div class="practices-grid">
+                    <div class="practice-card">
+                        <h3>✅ Делайте маленькие миграции</h3>
+                        <p>Несколько маленьких миграций лучше одной большой. Это упрощает отладку и откат.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Тестируйте миграции</h3>
+                        <p>Всегда тестируйте миграции на тестовой базе данных перед применением в production.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Используйте git</h3>
+                        <p>Храните миграции в системе контроля версий. Никогда не удаляйте миграции из репозитория.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Создавайте резервные копии</h3>
+                        <p>Перед применением миграций в production всегда создавайте резервную копию базы данных.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Избегайте изменений applied миграций</h3>
+                        <p>Никогда не изменяйте уже применённые миграции. Создавайте новую миграцию вместо этого.</p>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Используйте squashmigrations</h3>
+                        <p>Для оптимизации используйте <code>squashmigrations</code> чтобы объединить старые миграции.</p>
+                        <pre><code class="language-bash">python manage.py squashmigrations blog 0001 0005</code></pre>
+                    </div>
+                </div>
+                
+                <div class="common-issues">
+                    <h3>🔧 Решение частых проблем</h3>
+                    
+                    <div class="issue">
+                        <h4>Проблема: Конфликт миграций</h4>
+                        <p><strong>Решение:</strong> Используйте <code>--merge</code> для создания merge-миграции:</p>
+                        <pre><code class="language-bash">python manage.py makemigrations --merge</code></pre>
+                    </div>
+                    
+                    <div class="issue">
+                        <h4>Проблема: Миграции не применяются</h4>
+                        <p><strong>Решение:</strong> Проверьте таблицу <code>django_migrations</code> в БД и очистите её при необходимости:</p>
+                        <pre><code class="language-sql">-- Осторожно! Только для тестовых сред
+DELETE FROM django_migrations WHERE app = 'blog';</code></pre>
+                    </div>
+                    
+                    <div class="issue">
+                        <h4>Проблема: Отсутствует зависимость</h4>
+                        <p><strong>Решение:</strong> Убедитесь, что все зависимости указаны правильно в <code>dependencies</code>.</p>
+                    </div>
+                </div>
+                
+                <div class="production-tips">
+                    <h3>🚀 Миграции в production</h3>
+                    <ul>
+                        <li><strong>Планируйте downtime:</strong> Некоторые миграции требуют блокировки таблиц</li>
+                        <li><strong>Используйте --plan:</strong> Для просмотра плана применения миграций</li>
+                        <li><strong>Мониторинг:</strong> Следите за выполнением миграций в реальном времени</li>
+                        <li><strong>Откат план:</strong> Всегда имейте план отката на случай проблем</li>
+                        <li><strong>Тестируйте на staging:</strong> Всегда тестируйте миграции на staging среде</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Шпаргалка -->
+            <section class="content-section">
+                <h2 class="section-heading">📋 Шпаргалка по миграциям</h2>
+                
+                <div class="cheatsheet">
+                    <div class="cheatsheet-column">
+                        <h3>Основные команды</h3>
+                        <pre><code class="language-bash"># Создание
+python manage.py makemigrations [app_label]
+python manage.py makemigrations --name custom_name
+
+# Применение
+python manage.py migrate [app_label] [migration_name]
+python manage.py migrate blog 0002
+
+# Просмотр
+python manage.py showmigrations
+python manage.py sqlmigrate app_label migration_name
+
+# Откат
+python manage.py migrate app_label previous_migration
+python manage.py migrate app_label zero</code></pre>
+                    </div>
+                    
+                    <div class="cheatsheet-column">
+                        <h3>Полезные флаги</h3>
+                        <pre><code class="language-bash"># Проверка без создания
+python manage.py makemigrations --check
+
+# Сухой запуск
+python manage.py migrate --plan
+
+# Показать SQL
+python manage.py migrate --sql
+
+# Игнорировать history
+python manage.py migrate --fake
+
+# Слияние конфликтов
+python manage.py makemigrations --merge</code></pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic2-3-theory.html" class="nav-button prev">← Связи между моделями</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic2-5-theory.html" class="nav-button next">Работа с данными →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Миграции в Django.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

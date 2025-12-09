@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система маршрутизации URL | Django URL Routing</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#basics" class="nav-link">Основы</a>
+                    <a href="#patterns" class="nav-link">Паттерны</a>
+                    <a href="#include" class="nav-link">Включение</a>
+                    <a href="#namespaces" class="nav-link">Пространства имён</a>
+                    <a href="#converter" class="nav-link">Конвертеры</a>
+                    <a href="#best-practices" class="nav-link">Практики</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic3-1-theory.html">Раздел 3: Представления Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Система маршрутизации URL</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Система маршрутизации URL</h1>
+            <p class="theory-subtitle">Изучаем мощную систему маршрутизации Django для создания чистых и SEO-дружественных URL</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в URL маршрутизацию</h2>
+                <div class="content-box">
+                    <p><strong>Маршрутизация URL</strong> в Django — это механизм, который сопоставляет URL-адреса с представлениями (views). Чистые и понятные URL важны как для пользователей, так и для SEO.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основные компоненты:</strong> Маршрутизация в Django состоит из URL-конфигураций (urls.py), которые определяют, какой код выполнять при обращении к определённому URL.
+                    </div>
+                    
+                    <div class="workflow-diagram">
+                        <h3>Как работает маршрутизация в Django:</h3>
+                        <div class="workflow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Пользователь запрашивает URL</h4>
+                                <p>Например: <code>https://example.com/blog/article/42/</code></p>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Django проверяет urlpatterns</h4>
+                                <p>Ищет совпадение в проекте и приложениях</p>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Извлекаются параметры</h4>
+                                <p>Из URL извлекаются параметры (например, <code>article_id=42</code>)</p>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Вызывается представление</h4>
+                                <p>С передачей request и извлечённых параметров</p>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h4>Возвращается ответ</h4>
+                                <p>Представление обрабатывает запрос и возвращает HTTP-ответ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Основы URL маршрутизации -->
+            <section id="basics" class="content-section">
+                <h2 class="section-heading">🔧 Основы URL маршрутизации</h2>
+                
+                <div class="definition-box">
+                    <h3>Базовый файл urls.py</h3>
+                    <p>Каждый проект Django имеет главный файл <code>urls.py</code>, который определяет корневые маршруты.</p>
+                    
+                    <div class="code-example">
+                        <h4>Проект (корневой urls.py)</h4>
+                        <pre><code class="language-python"># myproject/urls.py
+from django.contrib import admin
+from django.urls import path, include
+from django.views.generic import TemplateView
+
+urlpatterns = [
+    # Админ-панель
+    path('admin/', admin.site.urls),
+    
+    # Статическая страница
+    path('about/', TemplateView.as_view(template_name='about.html'), name='about'),
+    
+    # Включение URL из приложения
+    path('blog/', include('blog.urls')),
+    
+    # Домашняя страница
+    path('', TemplateView.as_view(template_name='home.html'), name='home'),
+]</code></pre>
+                    </div>
+                    
+                    <h4>Приложение (blog/urls.py)</h4>
+                    <div class="code-example">
+                        <pre><code class="language-python"># blog/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    # Список статей
+    path('', views.ArticleListView.as_view(), name='article_list'),
+    
+    # Детальная страница статьи
+    path('article/&lt;int:article_id>/', views.article_detail, name='article_detail'),
+    
+    # Создание статьи
+    path('article/create/', views.ArticleCreateView.as_view(), name='article_create'),
+    
+    # Редактирование статьи
+    path('article/&lt;int:pk>/edit/', views.ArticleUpdateView.as_view(), name='article_update'),
+    
+    # Удаление статьи
+    path('article/&lt;int:pk>/delete/', views.ArticleDeleteView.as_view(), name='article_delete'),
+]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="syntax-explanation">
+                    <h3>Синтаксис функции path()</h3>
+                    <div class="syntax-box">
+                        <pre><code class="language-python">path(route, view, kwargs=None, name=None)</code></pre>
+                        <ul>
+                            <li><strong>route</strong> - строка URL с возможными параметрами</li>
+                            <li><strong>view</strong> - функция или класс представления</li>
+                            <li><strong>kwargs</strong> - дополнительные аргументы для представления</li>
+                            <li><strong>name</strong> - уникальное имя для обратной ссылки</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h4>Пример с параметрами</h4>
+                        <pre><code class="language-python"># Извлечение параметров из URL
+path('article/&lt;int:article_id>/', views.article_detail, name='article_detail')
+
+# В представлении:
+def article_detail(request, article_id):
+    # article_id автоматически преобразован в int
+    article = get_object_or_404(Article, id=article_id)
+    return render(request, 'article_detail.html', {'article': article})</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Паттерны URL и конвертеры -->
+            <section id="patterns" class="content-section">
+                <h2 class="section-heading">🔗 Паттерны URL и конвертеры</h2>
+                
+                <div class="converters-grid">
+                    <div class="converter-card">
+                        <h3><code>&lt;int:param></code></h3>
+                        <p>Целочисленные параметры</p>
+                        <pre><code class="language-python">path('article/&lt;int:id>/', views.article_detail)
+# Совпадение: /article/42/
+# Не совпадение: /article/some-article/</code></pre>
+                    </div>
+                    
+                    <div class="converter-card">
+                        <h3><code>&lt;str:param></code></h3>
+                        <p>Строковые параметры (без слешей)</p>
+                        <pre><code class="language-python">path('category/&lt;str:slug>/', views.category_detail)
+# Совпадение: /category/programming/
+# Совпадение: /category/web-development/</code></pre>
+                    </div>
+                    
+                    <div class="converter-card">
+                        <h3><code>&lt;slug:param></code></h3>
+                        <p>Slug параметры (буквы, цифры, дефисы, подчёркивания)</p>
+                        <pre><code class="language-python">path('article/&lt;slug:slug>/', views.article_detail)
+# Совпадение: /article/my-article-title/
+# Не совпадение: /article/my article title/</code></pre>
+                    </div>
+                    
+                    <div class="converter-card">
+                        <h3><code>&lt;uuid:param></code></h3>
+                        <p>UUID параметры</p>
+                        <pre><code class="language-python">path('document/&lt;uuid:doc_id>/', views.document_detail)
+# Совпадение: /document/123e4567-e89b-12d3-a456-426614174000/</code></pre>
+                    </div>
+                    
+                    <div class="converter-card">
+                        <h3><code>&lt;path:param></code></h3>
+                        <p>Пути (включая слеши)</p>
+                        <pre><code class="language-python">path('files/&lt;path:file_path>/', views.serve_file)
+# Совпадение: /files/images/2024/photo.jpg
+# Совпадение: /files/docs/report.pdf</code></pre>
+                    </div>
+                    
+                    <div class="converter-card">
+                        <h3>Регулярные выражения (re_path)</h3>
+                        <p>Для сложных паттернов</p>
+                        <pre><code class="language-python">from django.urls import re_path
+
+re_path(r'^articles/(?P&lt;year>[0-9]{4})/$', views.articles_by_year)
+# Совпадение: /articles/2024/</code></pre>
+                    </div>
+                </div>
+                
+                <div class="examples-section">
+                    <h3>Примеры различных паттернов</h3>
+                    
+                    <div class="code-example">
+                        <h4>Несколько параметров в URL</h4>
+                        <pre><code class="language-python"># blog/urls.py
+urlpatterns = [
+    # Статьи по году и месяцу
+    path('articles/&lt;int:year>/&lt;int:month>/', 
+         views.articles_by_month, 
+         name='articles_by_month'),
+    
+    # Статьи по категории и тегу
+    path('category/&lt;str:category>/tag/&lt;str:tag>/', 
+         views.articles_by_category_and_tag,
+         name='articles_by_category_tag'),
+]</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Опциональные параметры</h4>
+                        <pre><code class="language-python"># Несколько путей для опциональных параметров
+urlpatterns = [
+    # С категорией
+    path('articles/category/&lt;str:category>/', 
+         views.article_list, 
+         name='article_list_category'),
+    
+    # Без категории (все статьи)
+    path('articles/', 
+         views.article_list, 
+         name='article_list'),
+]</code></pre>
+                        
+                        <p>Или с использованием регулярных выражений:</p>
+                        <pre><code class="language-python">from django.urls import re_path
+
+urlpatterns = [
+    re_path(r'^articles/(?:category/(?P&lt;category>\w+)/)?$', 
+            views.article_list, 
+            name='article_list'),
+]</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Включение URL из других модулей -->
+            <section id="include" class="content-section">
+                <h2 class="section-heading">🔀 Включение URL из других модулей</h2>
+                
+                <div class="definition-box">
+                    <h3>Использование include()</h3>
+                    <p>Функция <code>include()</code> позволяет включать URL-конфигурации из других файлов или приложений, что помогает организовать код и разделить ответственность.</p>
+                    
+                    <div class="code-example">
+                        <h4>Включение URL приложений</h4>
+                        <pre><code class="language-python"># myproject/urls.py (главный файл)
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    
+    # Включение URL из приложения blog
+    path('blog/', include('blog.urls')),
+    
+    # Включение URL из приложения accounts
+    path('accounts/', include('accounts.urls')),
+    
+    # Включение URL из приложения api
+    path('api/', include('api.urls')),
+    
+    # Включение URL с префиксом
+    path('news/', include('blog.urls')),  # Теперь blog доступен по /news/
+]</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Иерархическая структура URL</h4>
+                        <pre><code class="language-python"># Структура проекта:
+# myproject/
+# ├── urls.py
+# ├── blog/
+# │   ├── urls.py
+# │   └── views.py
+# └── api/
+#     ├── urls.py
+#     └── v1/
+#         ├── urls.py
+#         └── views.py
+
+# api/urls.py
+from django.urls import path, include
+
+urlpatterns = [
+    path('v1/', include('api.v1.urls')),
+    path('v2/', include('api.v2.urls')),
+]
+
+# api/v1/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('articles/', views.ArticleAPIView.as_view()),
+    path('articles/&lt;int:pk>/', views.ArticleDetailAPIView.as_view()),
+]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Передача дополнительных параметров через include</h3>
+                    <pre><code class="language-python"># Главный urls.py
+from django.urls import include, path
+
+# Передача дополнительных параметров в приложение
+urlpatterns = [
+    path('blog/', include('blog.urls'), {'blog_section': 'main'}),
+    path('company-blog/', include('blog.urls'), {'blog_section': 'company'}),
+]
+
+# blog/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.blog_index, name='blog_index'),
+]
+
+# blog/views.py
+def blog_index(request, blog_section=None):
+    # blog_section будет 'main' для /blog/ или 'company' для /company-blog/
+    if blog_section == 'company':
+        articles = Article.objects.filter(category='company')
+    else:
+        articles = Article.objects.all()
+    
+    return render(request, 'blog/index.html', {'articles': articles})</code></pre>
+                </div>
+            </section>
+
+            <!-- Пространства имён URL -->
+            <section id="namespaces" class="content-section">
+                <h2 class="section-heading">🏷️ Пространства имён URL</h2>
+                
+                <div class="definition-box">
+                    <h3>Что такое пространства имён?</h3>
+                    <p><strong>Пространства имён (namespaces)</strong> позволяют различать URL с одинаковыми именами из разных приложений. Это особенно полезно в больших проектах с несколькими приложениями.</p>
+                    
+                    <div class="code-example">
+                        <h4>Определение пространства имён</h4>
+                        <pre><code class="language-python"># blog/urls.py
+from django.urls import path
+from . import views
+
+app_name = 'blog'  # Пространство имён приложения
+
+urlpatterns = [
+    path('', views.article_list, name='list'),
+    path('&lt;int:pk>/', views.article_detail, name='detail'),
+]
+
+# news/urls.py
+from django.urls import path
+from . import views
+
+app_name = 'news'  # Другое пространство имён
+
+urlpatterns = [
+    path('', views.news_list, name='list'),  # То же имя 'list', но другое пространство
+    path('&lt;int:pk>/', views.news_detail, name='detail'),
+]</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Использование в include()</h4>
+                        <pre><code class="language-python"># myproject/urls.py
+from django.urls import path, include
+
+urlpatterns = [
+    # Указание пространства имён при включении
+    path('blog/', include(('blog.urls', 'blog')), name='blog'),
+    path('news/', include(('news.urls', 'news')), name='news'),
+    
+    # Или через кортеж
+    path('articles/', include('blog.urls', namespace='blog')),
+]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="usage-examples">
+                    <h3>Использование пространств имён в шаблонах и коде</h3>
+                    
+                    <div class="code-example">
+                        <h4>В шаблонах Django</h4>
+                        <pre><code class="language-django">{# Без пространства имён #}
+&lt;a href="{% url 'article_detail' article.id %}">Подробнее&lt;/a>
+
+{# С пространством имён #}
+&lt;a href="{% url 'blog:detail' article.id %}">Статья&lt;/a>
+&lt;a href="{% url 'news:detail' news.id %}">Новость&lt;/a>
+
+{# URL с параметрами #}
+&lt;a href="{% url 'blog:articles_by_year' year=2024 %}">Статьи 2024&lt;/a></code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>В Python коде (views, forms)</h4>
+                        <pre><code class="language-python">from django.urls import reverse
+from django.shortcuts import redirect
+
+# Без пространства имён
+url = reverse('article_detail', args=[article.id])
+
+# С пространством имён
+blog_url = reverse('blog:detail', args=[article.id])
+news_url = reverse('news:detail', args=[news.id])
+
+# В представлении
+def create_article(request):
+    # ... создание статьи ...
+    return redirect('blog:detail', article_id=article.id)
+
+# С именованными параметрами
+url = reverse('blog:articles_by_month', kwargs={'year': 2024, 'month': 5})</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Вложенные пространства имён</h4>
+                        <pre><code class="language-python"># api/v1/urls.py
+from django.urls import path
+from . import views
+
+app_name = 'api_v1'  # Вложенное пространство имён
+
+urlpatterns = [
+    path('articles/', views.article_list, name='article_list'),
+]
+
+# Использование вложенного пространства имён
+url = reverse('api:v1:article_list')  # api - главное, v1 - вложенное</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Кастомные конвертеры -->
+            <section id="converter" class="content-section">
+                <h2 class="section-heading">🔧 Кастомные конвертеры URL</h2>
+                
+                <div class="definition-box">
+                    <h3>Создание собственных конвертеров</h3>
+                    <p>Вы можете создавать собственные конвертеры для специфичных типов данных в URL.</p>
+                    
+                    <div class="code-example">
+                        <h4>Структура кастомного конвертера</h4>
+                        <pre><code class="language-python"># converters.py
+class DateConverter:
+    """Конвертер для дат в формате YYYY-MM-DD"""
+    regex = '[0-9]{4}-[0-9]{2}-[0-9]{2}'
+    
+    def to_python(self, value):
+        # Преобразует строку в объект date
+        import datetime
+        return datetime.datetime.strptime(value, '%Y-%m-%d').date()
+    
+    def to_url(self, value):
+        # Преобразует объект date в строку для URL
+        return value.strftime('%Y-%m-%d')
+
+class UsernameConverter:
+    """Конвертер для имён пользователей"""
+    regex = '[a-zA-Z0-9_]{3,20}'
+    
+    def to_python(self, value):
+        # Проверяем, существует ли пользователь
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        try:
+            return User.objects.get(username=value)
+        except User.DoesNotExist:
+            raise ValueError(f"Пользователь {value} не найден")
+    
+    def to_url(self, value):
+        # Если передали объект User, возвращаем username
+        if hasattr(value, 'username'):
+            return value.username
+        return str(value)</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Регистрация и использование кастомных конвертеров</h4>
+                        <pre><code class="language-python"># urls.py
+from django.urls import path, register_converter
+from . import converters, views
+
+# Регистрация конвертеров
+register_converter(converters.DateConverter, 'date')
+register_converter(converters.UsernameConverter, 'username')
+
+urlpatterns = [
+    # Использование кастомного конвертера даты
+    path('articles/&lt;date:publication_date>/', 
+         views.articles_by_date, 
+         name='articles_by_date'),
+    
+    # Использование кастомного конвертера имени пользователя
+    path('profile/&lt;username:user>/', 
+         views.user_profile, 
+         name='user_profile'),
+]
+
+# В представлении
+def articles_by_date(request, publication_date):
+    # publication_date уже объект datetime.date
+    articles = Article.objects.filter(
+        published_date=publication_date,
+        is_published=True
+    )
+    return render(request, 'articles_by_date.html', {
+        'articles': articles,
+        'date': publication_date
+    })
+
+def user_profile(request, user):
+    # user уже объект User
+    return render(request, 'profile.html', {'profile_user': user})</code></pre>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Практический пример: Slug с проверкой существования</h3>
+                    <pre><code class="language-python"># converters.py
+from django.core.exceptions import ObjectDoesNotExist
+from .models import Article, Category
+
+class ArticleSlugConverter:
+    """Конвертер для slug статей с проверкой существования"""
+    regex = '[a-z0-9\-]+'
+    
+    def to_python(self, value):
+        try:
+            return Article.objects.get(slug=value, is_published=True)
+        except Article.DoesNotExist:
+            raise ValueError(f"Статья с slug '{value}' не найдена")
+    
+    def to_url(self, value):
+        if hasattr(value, 'slug'):
+            return value.slug
+        return str(value)
+
+class CategorySlugConverter:
+    """Конвертер для slug категорий"""
+    regex = '[a-z0-9\-]+'
+    
+    def to_python(self, value):
+        try:
+            return Category.objects.get(slug=value)
+        except Category.DoesNotExist:
+            raise ValueError(f"Категория с slug '{value}' не найдена")
+    
+    def to_url(self, value):
+        if hasattr(value, 'slug'):
+            return value.slug
+        return str(value)
+
+# urls.py
+from django.urls import path, register_converter
+from .converters import ArticleSlugConverter, CategorySlugConverter
+
+register_converter(ArticleSlugConverter, 'article_slug')
+register_converter(CategorySlugConverter, 'category_slug')
+
+urlpatterns = [
+    # URL возвращает сразу объект статьи
+    path('&lt;article_slug:article>/', 
+         views.article_detail, 
+         name='article_detail'),
+    
+    # URL возвращает сразу объект категории
+    path('category/&lt;category_slug:category>/', 
+         views.category_detail, 
+         name='category_detail'),
+]
+
+# views.py
+def article_detail(request, article):
+    # article уже объект Article (не нужно get_object_or_404)
+    return render(request, 'article_detail.html', {'article': article})
+
+def category_detail(request, category):
+    # category уже объект Category
+    articles = Article.objects.filter(category=category, is_published=True)
+    return render(request, 'category_detail.html', {
+        'category': category,
+        'articles': articles
+    })</code></pre>
+                </div>
+            </section>
+
+            <!-- Лучшие практики -->
+            <section id="best-practices" class="content-section">
+                <h2 class="section-heading">🏆 Лучшие практики URL маршрутизации</h2>
+                
+                <div class="best-practices-grid">
+                    <div class="practice-card">
+                        <h3>✅ Чистые и понятные URL</h3>
+                        <ul>
+                            <li>Используйте существительные для ресурсов</li>
+                            <li>Избегайте технических терминов в URL</li>
+                            <li>Используйте дефисы вместо подчёркиваний</li>
+                            <li>Строчные буквы для лучшей совместимости</li>
+                        </ul>
+                        <pre><code class="language-python"># ХОРОШО
+path('blog/articles/&lt;slug:slug>/', ...)
+path('users/&lt;str:username>/profile/', ...)
+
+# ПЛОХО
+path('get_article/&lt;int:id>/', ...)
+path('UserProfile/&lt;str:UserName>/', ...)</code></pre>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Именованные URL</h3>
+                        <ul>
+                            <li>Всегда давайте имена URL</li>
+                            <li>Используйте пространства имён для приложений</li>
+                            <li>Имена должны быть уникальными в пределах пространства</li>
+                            <li>Используйте reverse() вместо жёстко закодированных URL</li>
+                        </ul>
+                        <pre><code class="language-python"># ХОРОШО
+path('articles/', views.article_list, name='list')
+path('articles/&lt;int:pk>/', views.article_detail, name='detail')
+
+# ПЛОХО
+path('articles/', views.article_list)  # Без имени
+path('articles/&lt;int:pk>/', views.show_article)  # Непонятное имя</code></pre>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Организация кода</h3>
+                        <ul>
+                            <li>Каждое приложение должно иметь свой urls.py</li>
+                            <li>Используйте include() для модульности</li>
+                            <li>Разделяйте API и веб-URL</li>
+                            <li>Группируйте связанные маршруты</li>
+                        </ul>
+                        <pre><code class="language-python"># Структурированный подход
+urlpatterns = [
+    # Веб-интерфейс
+    path('', include('web.urls')),
+    
+    # API
+    path('api/', include('api.urls')),
+    
+    # Админка
+    path('admin/', admin.site.urls),
+]</code></pre>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Безопасность</h3>
+                        <ul>
+                            <li>Валидируйте все параметры URL</li>
+                            <li>Используйте соответствующие конвертеры</li>
+                            <li>Ограничивайте доступ к чувствительным URL</li>
+                            <li>Используйте HTTPS для важных маршрутов</li>
+                        </ul>
+                        <pre><code class="language-python"># Используйте правильные конвертеры
+path('user/&lt;int:user_id>/', ...)  # Только числа
+path('download/&lt;path:file_path>/', ...)  # С осторожностью!</code></pre>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ SEO-дружественные URL</h3>
+                        <ul>
+                            <li>Используйте ключевые слова в URL</li>
+                            <li>Включайте slug вместо ID</li>
+                            <li>Избегайте параметров запроса для контента</li>
+                            <li>Используйте канонические URL</li>
+                        </ul>
+                        <pre><code class="language-python"># SEO-дружественный URL
+path('blog/python-django-tutorial/', ...)  # С ключевыми словами
+
+# Не SEO-дружественный
+path('blog/article?id=42', ...)  # С параметром</code></pre>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Версионирование API</h3>
+                        <ul>
+                            <li>Включайте версию в URL API</li>
+                            <li>Используйте пространства имён для версий</li>
+                            <li>Поддерживайте обратную совместимость</li>
+                            <li>Документируйте изменения между версиями</li>
+                        </ul>
+                        <pre><code class="language-python"># Версионирование API
+urlpatterns = [
+    path('api/v1/', include('api.v1.urls', namespace='v1')),
+    path('api/v2/', include('api.v2.urls', namespace='v2')),
+]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="common-patterns">
+                    <h3>📋 Распространённые паттерны URL</h3>
+                    
+                    <div class="patterns-grid">
+                        <div class="pattern-card">
+                            <h4>CRUD операции</h4>
+                            <pre><code class="language-python">urlpatterns = [
+    path('', ArticleListView.as_view(), name='list'),
+    path('create/', ArticleCreateView.as_view(), name='create'),
+    path('&lt;slug:slug>/', ArticleDetailView.as_view(), name='detail'),
+    path('&lt;slug:slug>/edit/', ArticleUpdateView.as_view(), name='update'),
+    path('&lt;slug:slug>/delete/', ArticleDeleteView.as_view(), name='delete'),
+]</code></pre>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <h4>Поиск и фильтрация</h4>
+                            <pre><code class="language-python">urlpatterns = [
+    path('search/', search_view, name='search'),
+    path('filter/category/&lt;str:category>/', filter_by_category, name='filter_category'),
+    path('filter/tag/&lt;str:tag>/', filter_by_tag, name='filter_tag'),
+    path('archive/&lt;int:year>/', archive_by_year, name='archive_year'),
+    path('archive/&lt;int:year>/&lt;int:month>/', archive_by_month, name='archive_month'),
+]</code></pre>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <h4>Пользовательские профили</h4>
+                            <pre><code class="language-python">urlpatterns = [
+    path('profile/', profile_view, name='profile'),
+    path('profile/edit/', profile_edit, name='profile_edit'),
+    path('profile/settings/', profile_settings, name='profile_settings'),
+    path('users/&lt;str:username>/', public_profile, name='public_profile'),
+]</code></pre>
+                        </div>
+                        
+                        <div class="pattern-card">
+                            <h4>API endpoints</h4>
+                            <pre><code class="language-python">urlpatterns = [
+    path('', ArticleListAPIView.as_view(), name='article-list'),
+    path('&lt;int:pk>/', ArticleDetailAPIView.as_view(), name='article-detail'),
+    path('&lt;int:pk>/comments/', CommentListAPIView.as_view(), name='comment-list'),
+    path('&lt;int:pk>/comments/&lt;int:comment_id>/', 
+         CommentDetailAPIView.as_view(), 
+         name='comment-detail'),
+]</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="debugging-tips">
+                    <h3>🔧 Отладка URL маршрутизации</h3>
+                    
+                    <div class="debug-tips">
+                        <h4>Команда для проверки URL</h4>
+                        <pre><code class="language-bash"># Показать все доступные URL
+python manage.py show_urls
+
+# С фильтрацией по приложению
+python manage.py show_urls --format=table | grep blog
+
+# Проверить конкретный URL
+python manage.py shell
+>>> from django.urls import reverse, resolve
+>>> resolve('/blog/article/42/')
+>>> reverse('blog:article_detail', args=[42])</code></pre>
+                        
+                        <h4>Обработка ошибок 404</h4>
+                        <pre><code class="language-python"># settings.py
+DEBUG = False  # В production
+
+# Пользовательская страница 404
+handler404 = 'myapp.views.custom_404_view'
+
+# views.py
+def custom_404_view(request, exception):
+    return render(request, '404.html', status=404)</code></pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic3-1-theory.html" class="nav-button prev">← Функции и классы представления</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic3-3-theory.html" class="nav-button next">Шаблоны Django →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Система маршрутизации URL.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

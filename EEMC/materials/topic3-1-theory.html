@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Функции и классы представления | Django Views</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#function-views" class="nav-link">Функции</a>
+                    <a href="#class-views" class="nav-link">Классы</a>
+                    <a href="#generic-views" class="nav-link">Generic Views</a>
+                    <a href="#decorators" class="nav-link">Декораторы</a>
+                    <a href="#examples" class="nav-link">Примеры</a>
+                    <a href="#best-practices" class="nav-link">Практики</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Функции и классы представления</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Функции и классы представления</h1>
+            <p class="theory-subtitle">Изучаем различные подходы к созданию представлений в Django</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в представления Django</h2>
+                <div class="content-box">
+                    <p><strong>Представления (Views)</strong> в Django — это функции или классы, которые обрабатывают HTTP-запросы и возвращают HTTP-ответы. Они являются ключевым компонентом архитектуры MVT и связывают модели с шаблонами.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основная задача представлений:</strong> Принять HTTP-запрос, обработать его (часто с использованием моделей), и вернуть HTTP-ответ (HTML страницу, JSON данные, редирект и т.д.).
+                    </div>
+                    
+                    <div class="views-comparison">
+                        <div class="view-type">
+                            <h3>Функциональные представления (FBV)</h3>
+                            <ul>
+                                <li>✅ Простые и понятные</li>
+                                <li>✅ Лёгкие для небольших задач</li>
+                                <li>✅ Прямой доступ к request/response</li>
+                                <li>❌ Повторение кода для схожих представлений</li>
+                                <li>❌ Сложнее расширять</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="view-type">
+                            <h3>Классовые представления (CBV)</h3>
+                            <ul>
+                                <li>✅ Повторное использование кода</li>
+                                <li>✅ Наследование и миксины</li>
+                                <li>✅ Разделение ответственности (методы)</li>
+                                <li>✅ Generic Views для типовых задач</li>
+                                <li>❌ Более сложная отладка</li>
+                                <li>❌ Кривая обучения</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Функциональные представления -->
+            <section id="function-views" class="content-section">
+                <h2 class="section-heading">🔧 Функциональные представления (Function-Based Views)</h2>
+                
+                <div class="definition-box">
+                    <h3>Базовая структура FBV</h3>
+                    <p>Функциональное представление — это обычная Python-функция, которая принимает объект запроса (request) и возвращает объект ответа (response).</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python"># blog/views.py
+from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponse
+from .models import Article
+
+def home_page(request):
+    """Простое представление для домашней страницы"""
+    return HttpResponse("Добро пожаловать на главную страницу!")
+
+def article_list(request):
+    """Список статей"""
+    articles = Article.objects.filter(is_published=True)
+    return render(request, 'blog/article_list.html', {'articles': articles})
+
+def article_detail(request, article_id):
+    """Детальная страница статьи"""
+    article = get_object_or_404(Article, id=article_id, is_published=True)
+    return render(request, 'blog/article_detail.html', {'article': article})</code></pre>
+                    </div>
+                    
+                    <h4>Обработка различных HTTP методов</h4>
+                    <div class="code-example">
+                        <pre><code class="language-python">def create_article(request):
+    """Обработка GET и POST запросов"""
+    if request.method == 'POST':
+        # Обработка формы создания статьи
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        
+        article = Article.objects.create(
+            title=title,
+            content=content,
+            author=request.user
+        )
+        return HttpResponse(f"Статья '{article.title}' создана!")
+    
+    # GET запрос - показать форму
+    return render(request, 'blog/create_article.html')</code></pre>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Полный пример FBV с формой</h3>
+                    <pre><code class="language-python">from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from .models import Article
+from .forms import ArticleForm
+
+def article_create(request):
+    """Создание новой статьи"""
+    if request.method == 'POST':
+        form = ArticleForm(request.POST)
+        if form.is_valid():
+            article = form.save(commit=False)
+            article.author = request.user
+            article.save()
+            messages.success(request, 'Статья успешно создана!')
+            return redirect('article_detail', article_id=article.id)
+    else:
+        form = ArticleForm()
+    
+    return render(request, 'blog/article_form.html', {'form': form})
+
+def article_update(request, article_id):
+    """Редактирование существующей статьи"""
+    article = get_object_or_404(Article, id=article_id, author=request.user)
+    
+    if request.method == 'POST':
+        form = ArticleForm(request.POST, instance=article)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Статья успешно обновлена!')
+            return redirect('article_detail', article_id=article.id)
+    else:
+        form = ArticleForm(instance=article)
+    
+    return render(request, 'blog/article_form.html', {'form': form})
+
+def article_delete(request, article_id):
+    """Удаление статьи"""
+    article = get_object_or_404(Article, id=article_id, author=request.user)
+    
+    if request.method == 'POST':
+        article.delete()
+        messages.success(request, 'Статья успешно удалена!')
+        return redirect('article_list')
+    
+    return render(request, 'blog/article_confirm_delete.html', {'article': article})</code></pre>
+                </div>
+                
+                <div class="info-box">
+                    <strong>💡 Преимущества FBV:</strong> Простота, прямота, легкость в понимании для новичков, полный контроль над процессом обработки запроса.
+                </div>
+            </section>
+
+            <!-- Классовые представления -->
+            <section id="class-views" class="content-section">
+                <h2 class="section-heading">🏗️ Классовые представления (Class-Based Views)</h2>
+                
+                <div class="definition-box">
+                    <h3>Базовая структура CBV</h3>
+                    <p>Классовые представления используют объектно-ориентированный подход. Django вызывает соответствующие методы класса в зависимости от типа HTTP-запроса.</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python">from django.views import View
+from django.shortcuts import render, redirect
+from django.http import HttpResponse
+
+class HomePageView(View):
+    """Классовое представление для домашней страницы"""
+    
+    def get(self, request):
+        """Обработка GET запроса"""
+        return HttpResponse("Добро пожаловать на главную страницу!")
+    
+    def post(self, request):
+        """Обработка POST запроса"""
+        # Обработка POST данных
+        return HttpResponse("POST запрос обработан!")
+    
+    def dispatch(self, request, *args, **kwargs):
+        """Метод, который вызывается перед get/post/put/delete"""
+        # Можно добавить предварительную обработку
+        print(f"Обрабатывается запрос: {request.method}")
+        return super().dispatch(request, *args, **kwargs)</code></pre>
+                    </div>
+                    
+                    <h4>Пример CRUD операций с CBV</h4>
+                    <div class="code-example">
+                        <pre><code class="language-python">from django.views import View
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
+from .models import Article
+from .forms import ArticleForm
+
+class ArticleListView(View):
+    """Список статей"""
+    
+    def get(self, request):
+        articles = Article.objects.filter(is_published=True)
+        return render(request, 'blog/article_list.html', {'articles': articles})
+
+class ArticleDetailView(View):
+    """Детальная страница статьи"""
+    
+    def get(self, request, article_id):
+        article = get_object_or_404(Article, id=article_id, is_published=True)
+        return render(request, 'blog/article_detail.html', {'article': article})
+
+class ArticleCreateView(LoginRequiredMixin, View):
+    """Создание новой статьи (требуется авторизация)"""
+    
+    def get(self, request):
+        form = ArticleForm()
+        return render(request, 'blog/article_form.html', {'form': form})
+    
+    def post(self, request):
+        form = ArticleForm(request.POST)
+        if form.is_valid():
+            article = form.save(commit=False)
+            article.author = request.user
+            article.save()
+            messages.success(request, 'Статья успешно создана!')
+            return redirect('article_detail', article_id=article.id)
+        return render(request, 'blog/article_form.html', {'form': form})
+
+class ArticleUpdateView(LoginRequiredMixin, View):
+    """Редактирование статьи"""
+    
+    def get(self, request, article_id):
+        article = get_object_or_404(Article, id=article_id, author=request.user)
+        form = ArticleForm(instance=article)
+        return render(request, 'blog/article_form.html', {'form': form})
+    
+    def post(self, request, article_id):
+        article = get_object_or_404(Article, id=article_id, author=request.user)
+        form = ArticleForm(request.POST, instance=article)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Статья успешно обновлена!')
+            return redirect('article_detail', article_id=article.id)
+        return render(request, 'blog/article_form.html', {'form': form})
+
+class ArticleDeleteView(LoginRequiredMixin, View):
+    """Удаление статьи"""
+    
+    def get(self, request, article_id):
+        article = get_object_or_404(Article, id=article_id, author=request.user)
+        return render(request, 'blog/article_confirm_delete.html', {'article': article})
+    
+    def post(self, request, article_id):
+        article = get_object_or_404(Article, id=article_id, author=request.user)
+        article.delete()
+        messages.success(request, 'Статья успешно удалена!')
+        return redirect('article_list')</code></pre>
+                    </div>
+                </div>
+                
+                <div class="methods-table">
+                    <h3>Основные методы CBV</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Метод</th>
+                                <th>Когда вызывается</th>
+                                <th>Что делает</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>setup()</code></td>
+                                <td>Первым, при инициализации</td>
+                                <td>Настройка представления</td>
+                            </tr>
+                            <tr>
+                                <td><code>dispatch()</code></td>
+                                <td>После setup</td>
+                                <td>Определяет, какой метод вызвать (get/post/etc)</td>
+                            </tr>
+                            <tr>
+                                <td><code>get()</code></td>
+                                <td>Для GET запросов</td>
+                                <td>Обработка GET</td>
+                            </tr>
+                            <tr>
+                                <td><code>post()</code></td>
+                                <td>Для POST запросов</td>
+                                <td>Обработка POST</td>
+                            </tr>
+                            <tr>
+                                <td><code>put()</code></td>
+                                <td>Для PUT запросов</td>
+                                <td>Обработка PUT</td>
+                            </tr>
+                            <tr>
+                                <td><code>delete()</code></td>
+                                <td>Для DELETE запросов</td>
+                                <td>Обработка DELETE</td>
+                            </tr>
+                            <tr>
+                                <td><code>head()</code></td>
+                                <td>Для HEAD запросов</td>
+                                <td>Обработка HEAD</td>
+                            </tr>
+                            <tr>
+                                <td><code>options()</code></td>
+                                <td>Для OPTIONS запросов</td>
+                                <td>Обработка OPTIONS</td>
+                            </tr>
+                            <tr>
+                                <td><code>trace()</code></td>
+                                <td>Для TRACE запросов</td>
+                                <td>Обработка TRACE</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Generic Views -->
+            <section id="generic-views" class="content-section">
+                <h2 class="section-heading">🚀 Generic Views (Общие представления)</h2>
+                
+                <div class="definition-box">
+                    <h3>Что такое Generic Views?</h3>
+                    <p>Generic Views — это готовые классовые представления для типовых задач, таких как вывод списка объектов, детальной страницы, создания, редактирования и удаления.</p>
+                    
+                    <div class="generic-views-grid">
+                        <div class="generic-card">
+                            <h4>TemplateView</h4>
+                            <p>Для статических страниц</p>
+                            <pre><code class="language-python">from django.views.generic import TemplateView
+
+class AboutView(TemplateView):
+    template_name = 'about.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['company'] = 'My Django Site'
+        return context</code></pre>
+                        </div>
+                        
+                        <div class="generic-card">
+                            <h4>ListView</h4>
+                            <p>Для списков объектов</p>
+                            <pre><code class="language-python">from django.views.generic import ListView
+from .models import Article
+
+class ArticleListView(ListView):
+    model = Article
+    template_name = 'blog/article_list.html'
+    context_object_name = 'articles'
+    paginate_by = 10
+    
+    def get_queryset(self):
+        return Article.objects.filter(
+            is_published=True
+        ).order_by('-created_at')</code></pre>
+                        </div>
+                        
+                        <div class="generic-card">
+                            <h4>DetailView</h4>
+                            <p>Для детальной страницы</p>
+                            <pre><code class="language-python">from django.views.generic import DetailView
+from .models import Article
+
+class ArticleDetailView(DetailView):
+    model = Article
+    template_name = 'blog/article_detail.html'
+    context_object_name = 'article'
+    
+    def get_queryset(self):
+        # Только опубликованные статьи
+        return Article.objects.filter(is_published=True)</code></pre>
+                        </div>
+                        
+                        <div class="generic-card">
+                            <h4>CreateView</h4>
+                            <p>Для создания объектов</p>
+                            <pre><code class="language-python">from django.views.generic import CreateView
+from django.urls import reverse_lazy
+from .models import Article
+from .forms import ArticleForm
+
+class ArticleCreateView(CreateView):
+    model = Article
+    form_class = ArticleForm
+    template_name = 'blog/article_form.html'
+    success_url = reverse_lazy('article_list')
+    
+    def form_valid(self, form):
+        # Добавляем автора перед сохранением
+        form.instance.author = self.request.user
+        return super().form_valid(form)</code></pre>
+                        </div>
+                        
+                        <div class="generic-card">
+                            <h4>UpdateView</h4>
+                            <p>Для редактирования</p>
+                            <pre><code class="language-python">from django.views.generic import UpdateView
+from django.urls import reverse_lazy
+from .models import Article
+from .forms import ArticleForm
+
+class ArticleUpdateView(UpdateView):
+    model = Article
+    form_class = ArticleForm
+    template_name = 'blog/article_form.html'
+    
+    def get_success_url(self):
+        return reverse_lazy('article_detail', 
+                          kwargs={'pk': self.object.pk})</code></pre>
+                        </div>
+                        
+                        <div class="generic-card">
+                            <h4>DeleteView</h4>
+                            <p>Для удаления объектов</p>
+                            <pre><code class="language-python">from django.views.generic import DeleteView
+from django.urls import reverse_lazy
+from .models import Article
+
+class ArticleDeleteView(DeleteView):
+    model = Article
+    template_name = 'blog/article_confirm_delete.html'
+    success_url = reverse_lazy('article_list')
+    
+    def get_queryset(self):
+        # Только свои статьи можно удалять
+        return Article.objects.filter(author=self.request.user)</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Полный CRUD с Generic Views</h3>
+                    <pre><code class="language-python"># blog/views.py
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.urls import reverse_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from .models import Article
+from .forms import ArticleForm
+
+class ArticleListView(ListView):
+    """Список статей"""
+    model = Article
+    template_name = 'blog/article_list.html'
+    context_object_name = 'articles'
+    paginate_by = 10
+    
+    def get_queryset(self):
+        # Только опубликованные статьи
+        return Article.objects.filter(is_published=True).order_by('-created_at')
+
+class ArticleDetailView(DetailView):
+    """Детальная страница статьи"""
+    model = Article
+    template_name = 'blog/article_detail.html'
+    context_object_name = 'article'
+    
+    def get_queryset(self):
+        # Только опубликованные статьи
+        queryset = super().get_queryset()
+        return queryset.filter(is_published=True)
+
+class ArticleCreateView(LoginRequiredMixin, CreateView):
+    """Создание статьи"""
+    model = Article
+    form_class = ArticleForm
+    template_name = 'blog/article_form.html'
+    
+    def form_valid(self, form):
+        # Устанавливаем автора
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('article_detail', kwargs={'pk': self.object.pk})
+
+class ArticleUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Редактирование статьи"""
+    model = Article
+    form_class = ArticleForm
+    template_name = 'blog/article_form.html'
+    
+    def test_func(self):
+        # Проверка, что пользователь - автор статьи
+        article = self.get_object()
+        return self.request.user == article.author
+    
+    def get_success_url(self):
+        return reverse_lazy('article_detail', kwargs={'pk': self.object.pk})
+
+class ArticleDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    """Удаление статьи"""
+    model = Article
+    template_name = 'blog/article_confirm_delete.html'
+    success_url = reverse_lazy('article_list')
+    
+    def test_func(self):
+        # Проверка, что пользователь - автор статьи
+        article = self.get_object()
+        return self.request.user == article.author</code></pre>
+                </div>
+            </section>
+
+            <!-- Декораторы для представлений -->
+            <section id="decorators" class="content-section">
+                <h2 class="section-heading">🎭 Декораторы для представлений</h2>
+                
+                <div class="decorators-grid">
+                    <div class="decorator-card">
+                        <h3><code>@login_required</code></h3>
+                        <p>Требует авторизации пользователя</p>
+                        <pre><code class="language-python">from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+@login_required
+def profile_view(request):
+    return render(request, 'profile.html')
+
+@login_required(login_url='/custom-login/')
+def secure_view(request):
+    return render(request, 'secure.html')</code></pre>
+                    </div>
+                    
+                    <div class="decorator-card">
+                        <h3><code>@permission_required</code></h3>
+                        <p>Требует определённых прав</p>
+                        <pre><code class="language-python">from django.contrib.auth.decorators import permission_required
+
+@permission_required('blog.add_article')
+def create_article_view(request):
+    # Только пользователи с правом добавления статей
+    pass
+
+@permission_required(['blog.add_article', 'blog.change_article'])
+def manage_articles_view(request):
+    # Несколько прав
+    pass</code></pre>
+                    </div>
+                    
+                    <div class="decorator-card">
+                        <h3><code>@csrf_exempt</code></h3>
+                        <p>Отключает проверку CSRF</p>
+                        <pre><code class="language-python">from django.views.decorators.csrf import csrf_exempt
+
+@csrf_exempt
+def api_endpoint(request):
+    # Для API endpoints, где не нужна CSRF защита
+    pass</code></pre>
+                    </div>
+                    
+                    <div class="decorator-card">
+                        <h3><code>@require_http_methods</code></h3>
+                        <p>Ограничивает HTTP методы</p>
+                        <pre><code class="language-python">from django.views.decorators.http import require_http_methods
+
+@require_http_methods(["GET", "POST"])
+def form_view(request):
+    # Только GET и POST запросы
+    pass
+
+@require_http_methods(["GET"])
+def read_only_view(request):
+    # Только GET запросы
+    pass</code></pre>
+                    </div>
+                    
+                    <div class="decorator-card">
+                        <h3><code>@cache_page</code></h3>
+                        <p>Кэширование страницы</p>
+                        <pre><code class="language-python">from django.views.decorators.cache import cache_page
+
+@cache_page(60 * 15)  # Кэшировать на 15 минут
+def cached_view(request):
+    pass
+
+@cache_page(60 * 60 * 24, cache="special_cache")
+def daily_cached_view(request):
+    # Кэшировать на 24 часа в специальном кэше
+    pass</code></pre>
+                    </div>
+                    
+                    <div class="decorator-card">
+                        <h3>Создание собственных декораторов</h3>
+                        <p>Пример декоратора для проверки подписки</p>
+                        <pre><code class="language-python">from functools import wraps
+from django.http import HttpResponseForbidden
+
+def subscription_required(view_func):
+    """Декоратор для проверки подписки пользователя"""
+    @wraps(view_func)
+    def wrapped_view(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return HttpResponseForbidden("Требуется авторизация")
+        
+        if not request.user.profile.has_active_subscription:
+            return HttpResponseForbidden("Требуется активная подписка")
+        
+        return view_func(request, *args, **kwargs)
+    return wrapped_view
+
+# Использование
+@subscription_required
+def premium_content_view(request):
+    return render(request, 'premium_content.html')</code></pre>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <strong>💡 Для классовых представлений используйте миксины:</strong> Вместо декораторов для FBV, в CBV используйте миксины как <code>LoginRequiredMixin</code>, <code>PermissionRequiredMixin</code> и т.д.
+                </div>
+            </section>
+
+            <!-- Примеры реальных представлений -->
+            <section id="examples" class="content-section">
+                <h2 class="section-heading">📝 Примеры реальных представлений</h2>
+                
+                <div class="real-examples">
+                    <div class="example-box">
+                        <h3>Пример 1: Поиск статей (FBV)</h3>
+                        <pre><code class="language-python">from django.shortcuts import render
+from django.db.models import Q
+from .models import Article
+
+def search_articles(request):
+    """Поиск статей по разным критериям"""
+    query = request.GET.get('q', '')
+    category_id = request.GET.get('category', '')
+    tag_name = request.GET.get('tag', '')
+    
+    articles = Article.objects.filter(is_published=True)
+    
+    # Поиск по тексту
+    if query:
+        articles = articles.filter(
+            Q(title__icontains=query) |
+            Q(content__icontains=query) |
+            Q(author__username__icontains=query)
+        ).distinct()
+    
+    # Фильтр по категории
+    if category_id:
+        articles = articles.filter(category_id=category_id)
+    
+    # Фильтр по тегу
+    if tag_name:
+        articles = articles.filter(tags__name__icontains=tag_name)
+    
+    # Сортировка
+    sort_by = request.GET.get('sort', '-created_at')
+    articles = articles.order_by(sort_by)
+    
+    context = {
+        'articles': articles,
+        'query': query,
+        'category_id': category_id,
+        'tag_name': tag_name,
+    }
+    
+    return render(request, 'blog/search_results.html', context)</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример 2: API endpoint для статей (CBV)</h3>
+                        <pre><code class="language-python">from django.views import View
+from django.http import JsonResponse
+from django.core.paginator import Paginator
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
+from .models import Article
+
+@method_decorator(csrf_exempt, name='dispatch')
+class ArticleAPIView(View):
+    """REST API для статей"""
+    
+    def get(self, request):
+        """Получить список статей (GET /api/articles/)"""
+        page = int(request.GET.get('page', 1))
+        per_page = int(request.GET.get('per_page', 10))
+        
+        articles = Article.objects.filter(is_published=True)
+        
+        # Пагинация
+        paginator = Paginator(articles, per_page)
+        page_obj = paginator.get_page(page)
+        
+        # Формирование ответа
+        data = {
+            'page': page,
+            'total_pages': paginator.num_pages,
+            'total_items': paginator.count,
+            'articles': [
+                {
+                    'id': article.id,
+                    'title': article.title,
+                    'author': article.author.username,
+                    'created_at': article.created_at.isoformat(),
+                    'views': article.views
+                }
+                for article in page_obj
+            ]
+        }
+        
+        return JsonResponse(data)
+    
+    def post(self, request):
+        """Создать статью (POST /api/articles/)"""
+        if not request.user.is_authenticated:
+            return JsonResponse({'error': 'Authentication required'}, status=401)
+        
+        try:
+            data = json.loads(request.body)
+            article = Article.objects.create(
+                title=data['title'],
+                content=data['content'],
+                author=request.user,
+                is_published=data.get('is_published', False)
+            )
+            
+            return JsonResponse({
+                'id': article.id,
+                'title': article.title,
+                'message': 'Article created successfully'
+            }, status=201)
+            
+        except (KeyError, json.JSONDecodeError) as e:
+            return JsonResponse({'error': str(e)}, status=400)</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример 3: Комбинированное представление с миксинами</h3>
+                        <pre><code class="language-python">from django.views.generic import ListView
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib import messages
+from django.db.models import Count
+from .models import Article
+
+class ArticleStatisticsView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+    """Статистика по статьям (только для модераторов)"""
+    template_name = 'blog/article_statistics.html'
+    context_object_name = 'statistics'
+    
+    def test_func(self):
+        # Только пользователи с правами модератора
+        return self.request.user.has_perm('blog.moderate_article')
+    
+    def get_queryset(self):
+        # Получаем статистику по авторам
+        return Article.objects.values(
+            'author__username'
+        ).annotate(
+            total_articles=Count('id'),
+            published_articles=Count('id', filter=models.Q(is_published=True)),
+            total_views=Sum('views'),
+            avg_rating=Avg('comments__rating')
+        ).order_by('-total_articles')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Дополнительная статистика
+        context['total_articles'] = Article.objects.count()
+        context['published_articles'] = Article.objects.filter(
+            is_published=True
+        ).count()
+        context['most_viewed'] = Article.objects.filter(
+            is_published=True
+        ).order_by('-views').first()
+        
+        return context
+    
+    def dispatch(self, request, *args, **kwargs):
+        # Логирование доступа
+        if request.user.is_authenticated:
+            messages.info(request, f"Статистика просмотрена пользователем {request.user.username}")
+        return super().dispatch(request, *args, **kwargs)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Лучшие практики -->
+            <section id="best-practices" class="content-section">
+                <h2 class="section-heading">🏆 Лучшие практики</h2>
+                
+                <div class="best-practices-grid">
+                    <div class="practice-card">
+                        <h3>✅ Выбор подхода</h3>
+                        <ul>
+                            <li><strong>FBV</strong> для простых, уникальных представлений</li>
+                            <li><strong>CBV</strong> для CRUD операций и повторяющихся задач</li>
+                            <li><strong>Generic Views</strong> для стандартных операций</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Безопасность</h3>
+                        <ul>
+                            <li>Всегда проверяйте авторизацию</li>
+                            <li>Используйте CSRF защиту для форм</li>
+                            <li>Проверяйте права доступа</li>
+                            <li>Валидируйте все входные данные</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Производительность</h3>
+                        <ul>
+                            <li>Используйте <code>select_related</code> и <code>prefetch_related</code></li>
+                            <li>Кэшируйте часто запрашиваемые данные</li>
+                            <li>Используйте пагинацию для больших списков</li>
+                            <li>Оптимизируйте запросы к базе данных</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Читаемость кода</h3>
+                        <ul>
+                            <li>Давайте понятные имена представлениям</li>
+                            <li>Используйте docstrings для документации</li>
+                            <li>Разделяйте большие представления на функции/методы</li>
+                            <li>Следуйте принципу единственной ответственности</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Обработка ошибок</h3>
+                        <ul>
+                            <li>Используйте <code>get_object_or_404</code></li>
+                            <li>Обрабатывайте исключения формы</li>
+                            <li>Возвращайте понятные сообщения об ошибках</li>
+                            <li>Используйте соответствующие HTTP статусы</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Тестирование</h3>
+                        <ul>
+                            <li>Пишите тесты для представлений</li>
+                            <li>Тестируйте разные сценарии (GET, POST, ошибки)</li>
+                            <li>Тестируйте с разными пользователями</li>
+                            <li>Используйте factory_boy или фикстуры</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="cheatsheet-box">
+                    <h3>📋 Шпаргалка по представлениям</h3>
+                    <div class="cheatsheet">
+                        <div class="cheatsheet-column">
+                            <h4>Функциональные представления</h4>
+                            <pre><code class="language-python">def view_name(request):
+    if request.method == 'POST':
+        # Обработка POST
+        pass
+    # Обработка GET
+    return render(request, 'template.html', context)</code></pre>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Классовые представления</h4>
+                            <pre><code class="language-python">class MyView(View):
+    def get(self, request):
+        # GET запрос
+        pass
+    
+    def post(self, request):
+        # POST запрос
+        pass</code></pre>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Generic Views</h4>
+                            <pre><code class="language-python">class MyListView(ListView):
+    model = MyModel
+    template_name = 'template.html'
+    context_object_name = 'objects'
+    
+    def get_queryset(self):
+        return MyModel.objects.filter(...)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="section2-questions.html" class="nav-button prev">← Вопросы раздела 2</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic3-2-theory.html" class="nav-button next">URL-маршрутизация →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Функции и классы представления.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

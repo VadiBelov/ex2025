@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практические задания | Веб-разработка на Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#exercises" class="nav-link">Задания</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Практические задания</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Практические задания</h1>
+            <p class="theory-subtitle">Создание веб-приложений на Django</p>
+        </header>
+
+        <main class="theory-content">
+
+            <!-- Секция с упражнениями -->
+            <section id="exercises" class="content-section">
+                <h2 class="section-heading">💻 Практические задания по Django</h2>
+
+                <div class="info-box">
+                    <strong>📌 Требования к выполнению:</strong> Для получения зачёта необходимо выполнить не менее 60% заданий 1-10, либо дополнительные задания 11-12. Предоставьте исходный код, продемонстрируйте работоспособность и будьте готовы объяснить решение.
+                </div>
+                
+                <div class="exercises-container">
+                    <!-- Задание 1 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 1</span>
+                        </div>
+                        <h3 class="exercise-title">Создание модели и административной панели</h3>
+                        <div class="exercise-description">
+                            <p>Создайте приложение <code>library</code> с моделями <code>Author</code> и <code>Book</code> (связь ForeignKey).</p>
+                            <ul class="content-list">
+                                <li>Зарегистрируйте модели в админ-панели</li>
+                                <li>Настройте <code>ModelAdmin</code> для удобного отображения списка книг</li>
+                                <li>Добавьте фильтр по автору и поиск по названию</li>
+                                <li>Отображайте: автора, название и год издания</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> модели Django, ORM, административная панель, связи между моделями.
+                        </div>
+                    </div>
+
+                    <!-- Задание 2 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 2</span>
+                        </div>
+                        <h3 class="exercise-title">Реализация функциональных представлений и шаблонов</h3>
+                        <div class="exercise-description">
+                            <p>Создайте два функциональных представления:</p>
+                            <ul class="content-list">
+                                <li>Для отображения списка всех книг</li>
+                                <li>Для детальной страницы одной книги</li>
+                            </ul>
+                            <p>Настройте маршруты и создайте HTML-шаблоны с использованием наследования (<code>base.html</code>).</p>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> представления (FBV), маршрутизация, шаблоны DTL, наследование шаблонов.
+                        </div>
+                    </div>
+
+                    <!-- Задание 3 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 3</span>
+                        </div>
+                        <h3 class="exercise-title">Работа с формами (Form и ModelForm)</h3>
+                        <div class="exercise-description">
+                            <p>Создайте две формы:</p>
+                            <ul class="content-list">
+                                <li><code>ContactForm</code> (не связанная с моделью) с полями: имя, email, текст сообщения</li>
+                                <li><code>BookForm</code> на основе <code>ModelForm</code> для добавления новых книг</li>
+                            </ul>
+                            <p>Реализуйте представления для отображения и обработки форм с валидацией.</p>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> формы Django, валидация, ModelForm, обработка POST-запросов.
+                        </div>
+                    </div>
+
+                    <!-- Задание 4 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 4</span>
+                        </div>
+                        <h3 class="exercise-title">Настройка аутентификации и контроля доступа</h3>
+                        <div class="exercise-description">
+                            <p>Подключите встроенную систему аутентификации Django:</p>
+                            <ul class="content-list">
+                                <li>Создайте представление для добавления новой книги, защищённое декоратором <code>@login_required</code></li>
+                                <li>Реализуйте простое представление регистрации нового пользователя с помощью <code>UserCreationForm</code></li>
+                                <li>Настройте страницы входа и выхода</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> аутентификация Django, декораторы доступа, формы пользователей.
+                        </div>
+                    </div>
+
+                    <!-- Задание 5 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 5</span>
+                        </div>
+                        <h3 class="exercise-title">Создание REST API с помощью DRF</h3>
+                        <div class="exercise-description">
+                            <p>Создайте REST API для моделей <code>Author</code> и <code>Book</code>:</p>
+                            <ul class="content-list">
+                                <li>Создайте сериализаторы для обеих моделей</li>
+                                <li>Реализуйте <code>ModelViewSet</code> для книг с полным CRUD</li>
+                                <li>Настройте роутер для автоматической генерации URL</li>
+                                <li>Добавьте право доступа <code>IsAuthenticatedOrReadOnly</code></li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> Django REST Framework, сериализаторы, ViewSet, роутеры, права доступа.
+                        </div>
+                    </div>
+
+                    <!-- Задание 6 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 6</span>
+                        </div>
+                        <h3 class="exercise-title">Сложные запросы ORM и оптимизация</h3>
+                        <div class="exercise-description">
+                            <p>Напишите сложные QuerySet для моделей библиотеки:</p>
+                            <ul class="content-list">
+                                <li>Получите всех авторов, у которых есть книги, изданные после 2020 года</li>
+                                <li>Посчитайте среднее количество книг у авторов</li>
+                                <li>Оптимизируйте запрос для получения списка книг вместе с информацией об авторе за один SQL-запрос</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> сложные запросы ORM, оптимизация, <code>select_related</code>, агрегация.
+                        </div>
+                    </div>
+
+                    <!-- Задание 7 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 7</span>
+                        </div>
+                        <h3 class="exercise-title">Кастомизация админ-панели и действий</h3>
+                        <div class="exercise-description">
+                            <p>Расширьте административную панель:</p>
+                            <ul class="content-list">
+                                <li>Добавьте вычисляемое поле (например, "Старая книга", если год издания раньше 2000)</li>
+                                <li>Реализуйте кастомное действие "пометить как бестселлер" для нескольких выбранных книг</li>
+                                <li>Настройте отображение связанных моделей в инлайн-формах</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> кастомизация Django Admin, действия администратора, вычисляемые поля.
+                        </div>
+                    </div>
+
+                    <!-- Задание 8 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 8</span>
+                        </div>
+                        <h3 class="exercise-title">Работа со статическими и медиафайлами</h3>
+                        <div class="exercise-description">
+                            <p>Настройте работу с файлами в проекте:</p>
+                            <ul class="content-list">
+                                <li>Добавьте к модели <code>Book</code> поле <code>cover</code> (ImageField)</li>
+                                <li>Настройте проект для обслуживания медиафайлов в режиме разработки</li>
+                                <li>Модифицируйте шаблоны для отображения обложки книги</li>
+                                <li>Реализуйте загрузку обложки через форму <code>BookForm</code></li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> статические файлы, медиафайлы, ImageField, загрузка файлов.
+                        </div>
+                    </div>
+
+                    <!-- Задание 9 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 9</span>
+                        </div>
+                        <h3 class="exercise-title">Создание пользовательских тегов и фильтров</h3>
+                        <div class="exercise-description">
+                            <p>Расширьте возможности шаблонов:</p>
+                            <ul class="content-list">
+                                <li>Создайте пользовательский шаблонный фильтр, который преобразует строку в формат "Заглавные Буквы Каждого Слова"</li>
+                                <li>Создайте inclusion tag, который рендерит список последних 5 добавленных книг в боковую панель сайта</li>
+                                <li>Настройте контекстные процессоры для глобальных данных</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> пользовательские теги шаблонов, фильтры DTL, контекстные процессоры.
+                        </div>
+                    </div>
+
+                    <!-- Задание 10 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 10</span>
+                        </div>
+                        <h3 class="exercise-title">Тестирование представлений и API</h3>
+                        <div class="exercise-description">
+                            <p>Создайте комплексные тесты для приложения:</p>
+                            <ul class="content-list">
+                                <li>Напишите модульные тесты для модели <code>Book</code> (проверка создания, строкового представления)</li>
+                                <li>Напишите тесты для API-эндпоинта списка книг с использованием <code>APITestCase</code> из DRF</li>
+                                <li>Протестируйте формы и представления</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> тестирование Django, тесты моделей, тесты API, Django Test Client.
+                        </div>
+                    </div>
+
+                    <!-- Задание 11 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 11 (дополнительное)</span>
+                        </div>
+                        <h3 class="exercise-title">Пагинация и поиск в API</h3>
+                        <div class="exercise-description">
+                            <p>Расширьте API дополнительными функциями:</p>
+                            <ul class="content-list">
+                                <li>Добавьте пагинацию в <code>ViewSet</code> для книг с использованием <code>PageNumberPagination</code></li>
+                                <li>Реализуйте поиск по названию книги и фильтрацию по диапазону годов издания через параметры запроса</li>
+                                <li>Настройте сортировку результатов по различным полям</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> пагинация DRF, фильтрация, поиск, параметры запросов.
+                        </div>
+                    </div>
+
+                    <!-- Задание 12 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Практическое задание 12 (дополнительное)</span>
+                        </div>
+                        <h3 class="exercise-title">Мини-проект: Веб-приложение «Библиотека»</h3>
+                        <div class="exercise-description">
+                            <p>Создайте полноценное веб-приложение с функциями:</p>
+                            <ul class="content-list">
+                                <li>Публичный каталог книг с поиском и фильтрацией</li>
+                                <li>Личный кабинет пользователя с возможностью оставлять рецензии на книги (отдельная модель <code>Review</code>)</li>
+                                <li>REST API для мобильного клиента, позволяющий получать книги и рецензии</li>
+                                <li>Административный раздел для управления контентом</li>
+                                <li>Сборка проекта в Docker-контейнер</li>
+                            </ul>
+                        </div>
+                        <div class="exercise-requirements">
+                            <strong>Проверяемые навыки:</strong> полный цикл разработки, Docker, комплексная архитектура, фронтенд-интеграция.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>📝 Критерии оценки:</strong> 
+                    <ul>
+                        <li>Корректность реализации функциональности</li>
+                        <li>Чистота и структурированность кода (PEP 8, соглашения Django)</li>
+                        <li>Работоспособность приложения</li>
+                        <li>Понимание архитектуры и способность объяснить решение</li>
+                        <li>Учет требований безопасности (CSRF, валидация, права доступа)</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="testing.html" class="nav-button next">Тестирование →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Веб-разработка на Django". Практические задания.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+</body>
+</html>

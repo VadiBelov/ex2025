@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 5.3 - Роутеры | Веб-разработка на Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#section1" class="nav-link">Роутеры DRF</a>
+                    <a href="#section2" class="nav-link">ViewSet</a>
+                    <a href="#section3" class="nav-link">Регистрация</a>
+                    <a href="#section4" class="nav-link">Практика</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="#">Раздел 5</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Тема 5.3</span>
+        </div>
+
+        <header class="theory-header">
+            <h1 class="theory-title">Тема 5.3: Роутеры и автоматическая маршрутизация, регистрация ViewSet</h1>
+            <p class="theory-subtitle">Автоматическое создание URL-маршрутов для ViewSet в Django REST Framework</p>
+        </header>
+
+        <main class="theory-content">
+            <section id="section1" class="content-section">
+                <h2 class="section-heading">Роутеры в Django REST Framework</h2>
+                <div class="text-content">
+                    <p>Роутеры позволяют автоматически генерировать URL-маршруты для ViewSet, сокращая ручное объявление путей в <code>urls.py</code>.</p>
+                    <div class="code-example">
+                        <h4>Подключение роутера</h4>
+                        <pre><code class="language-python">from rest_framework.routers import DefaultRouter
+from .views import BookViewSet
+
+router = DefaultRouter()
+router.register(r'books', BookViewSet)
+
+urlpatterns = router.urls</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section2" class="content-section">
+                <h2 class="section-heading">ViewSet — основа автоматической маршрутизации</h2>
+                <div class="text-content">
+                    <p>ViewSet объединяет несколько действий (list, create, retrieve, update, destroy) в одном классе.</p>
+                    <div class="code-example">
+                        <h4>Пример ViewSet</h4>
+                        <pre><code class="language-python">from rest_framework import viewsets
+from .models import Book
+from .serializers import BookSerializer
+
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section3" class="content-section">
+                <h2 class="section-heading">Регистрация ViewSet в роутере</h2>
+                <div class="text-content">
+                    <p>После создания ViewSet его нужно зарегистрировать в роутере, чтобы автоматически получить все CRUD-эндпоинты.</p>
+                    <div class="code-example">
+                        <h4>Регистрация</h4>
+                        <pre><code class="language-python">router.register(r'books', BookViewSet, basename='book')</code></pre>
+                    </div>
+                    <p>Это создаст маршруты:</p>
+                    <ul>
+                        <li><code>/books/</code> — GET (список), POST (создание)</li>
+                        <li><code>/books/{id}/</code> — GET, PUT, PATCH, DELETE</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="section4" class="content-section">
+                <h2 class="section-heading">Практический пример</h2>
+                <div class="text-content">
+                    <div class="code-example">
+                        <h4>Полный код urls.py</h4>
+                        <pre><code class="language-python">from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import BookViewSet, AuthorViewSet
+
+router = DefaultRouter()
+router.register(r'books', BookViewSet)
+router.register(r'authors', AuthorViewSet)
+
+urlpatterns = [
+    path('api/', include(router.urls)),
+]</code></pre>
+                    </div>
+                    <div class="summary-box">
+                        <h4>Итог:</h4>
+                        <ul>
+                            <li>Роутеры автоматически создают URL для ViewSet</li>
+                            <li>ViewSet группирует логику CRUD-операций</li>
+                            <li>Меньше ручного кода в urls.py</li>
+                            <li>Стандартизированные REST-эндпоинты</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="theory-navigation">
+            <a href="topic5-2-theory.html" class="nav-button prev">← Предыдущая тема</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic5-4-theory.html" class="nav-button next">Следующая тема →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Веб-разработка на Django". Материал подготовлен для учебных целей.</p>
+        </footer>
+    </div>
+
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Классы форм Django | Django Forms</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#form-basics" class="nav-link">Основы форм</a>
+                    <a href="#model-forms" class="nav-link">ModelForms</a>
+                    <a href="#validation" class="nav-link">Валидация</a>
+                    <a href="#widgets" class="nav-link">Виджеты</a>
+                    <a href="#advanced" class="nav-link">Продвинутые</a>
+                    <a href="#best-practices" class="nav-link">Практики</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Классы форм Django</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Классы форм Django</h1>
+            <p class="theory-subtitle">Изучаем мощную систему форм Django для создания, валидации и обработки пользовательского ввода</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в формы Django</h2>
+                <div class="content-box">
+                    <p><strong>Формы Django</strong> — это мощный инструмент для создания HTML-форм, валидации данных и обработки пользовательского ввода. Они абстрагируют рутинные задачи и обеспечивают безопасность по умолчанию.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основные преимущества:</strong> Автоматическая генерация HTML, встроенная валидация, CSRF защита, простое связывание с моделями и мощная кастомизация.
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h3>🛡️ Безопасность</h3>
+                            <p>CSRF защита и экранирование по умолчанию</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>✅ Валидация</h3>
+                            <p>Встроенная и кастомная валидация данных</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🔗 Интеграция</h3>
+                            <p>Легкая работа с моделями (ModelForms)</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🎨 Кастомизация</h3>
+                            <p>Полный контроль над HTML и поведением</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Основы классов форм -->
+            <section id="form-basics" class="content-section">
+                <h2 class="section-heading">🔧 Основы классов форм</h2>
+                
+                <div class="definition-box">
+                    <h3>Создание простой формы</h3>
+                    <p>Класс формы определяет поля, валидацию и поведение формы.</p>
+                    
+                    <div class="code-example">
+                        <h4>Базовый класс формы</h4>
+                        <pre><code class="language-python"># forms.py
+from django import forms
+from django.core.validators import EmailValidator, MinLengthValidator
+
+class ContactForm(forms.Form):
+    """Форма обратной связи"""
+    # Текстовое поле
+    name = forms.CharField(
+        label='Имя',
+        max_length=100,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Введите ваше имя'
+        }),
+        help_text='Ваше полное имя'
+    )
+    
+    # Email поле с валидацией
+    email = forms.EmailField(
+        label='Email',
+        max_length=254,
+        validators=[EmailValidator()],
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'email@example.com'
+        })
+    )
+    
+    # Текстовое поле с выбором
+    SUBJECT_CHOICES = [
+        ('general', 'Общий вопрос'),
+        ('support', 'Техническая поддержка'),
+        ('billing', 'Вопрос по оплате'),
+        ('other', 'Другое'),
+    ]
+    subject = forms.ChoiceField(
+        label='Тема',
+        choices=SUBJECT_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
+    
+    # Большое текстовое поле
+    message = forms.CharField(
+        label='Сообщение',
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 5,
+            'placeholder': 'Опишите вашу проблему или вопрос...'
+        }),
+        validators=[MinLengthValidator(10)],
+        help_text='Минимум 10 символов'
+    )
+    
+    # Checkbox
+    agree_to_terms = forms.BooleanField(
+        label='Я согласен с условиями обработки данных',
+        required=True,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+    )
+    
+    # Скрытое поле
+    timestamp = forms.CharField(
+        widget=forms.HiddenInput(),
+        required=False
+    )</code></pre>
+                    </div>
+                    
+                    <h4>Использование в представлении</h4>
+                    <div class="code-example">
+                        <pre><code class="language-python"># views.py
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .forms import ContactForm
+
+def contact_view(request):
+    if request.method == 'POST':
+        # Создаем форму с данными из POST запроса
+        form = ContactForm(request.POST)
+        
+        if form.is_valid():
+            # Обработка валидных данных
+            name = form.cleaned_data['name']
+            email = form.cleaned_data['email']
+            subject = form.cleaned_data['subject']
+            message = form.cleaned_data['message']
+            
+            # Отправка email или сохранение в БД
+            # send_contact_email(name, email, subject, message)
+            
+            messages.success(request, 'Сообщение успешно отправлено!')
+            return redirect('contact_success')
+    else:
+        # GET запрос - создаем пустую форму
+        form = ContactForm(initial={'subject': 'general'})
+    
+    return render(request, 'contact.html', {'form': form})</code></pre>
+                    </div>
+                    
+                    <h4>Отображение в шаблоне</h4>
+                    <div class="code-example">
+                        <pre><code class="language-django">{# contact.html #}
+&lt;form method="post" novalidate&gt;
+    {% csrf_token %}
+    
+    {# Отображение всей формы #}
+    {{ form.as_p }}
+    
+    {# Или вручную каждое поле #}
+    &lt;div class="form-group"&gt;
+        {{ form.name.label_tag }}
+        {{ form.name }}
+        {% if form.name.errors %}
+            &lt;div class="alert alert-danger"&gt;
+                {{ form.name.errors }}
+            &lt;/div&gt;
+        {% endif %}
+        {% if form.name.help_text %}
+            &lt;small class="form-text text-muted"&gt;
+                {{ form.name.help_text }}
+            &lt;/small&gt;
+        {% endif %}
+    &lt;/div&gt;
+    
+    &lt;button type="submit" class="btn btn-primary"&gt;Отправить&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                    </div>
+                </div>
+                
+                <div class="methods-table">
+                    <h3>Методы и свойства класса Form</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Метод/Свойство</th>
+                                <th>Описание</th>
+                                <th>Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>is_valid()</code></td>
+                                <td>Проверяет валидность формы</td>
+                                <td><code>if form.is_valid():</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>cleaned_data</code></td>
+                                <td>Очищенные валидные данные</td>
+                                <td><code>email = form.cleaned_data['email']</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>errors</code></td>
+                                <td>Словарь ошибок валидации</td>
+                                <td><code>form.errors['email']</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>has_changed()</code></td>
+                                <td>Проверяет, изменились ли данные</td>
+                                <td><code>if form.has_changed():</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>save()</code></td>
+                                <td>Сохраняет данные (в ModelForm)</td>
+                                <td><code>form.save()</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>initial</code></td>
+                                <td>Начальные значения полей</td>
+                                <td><code>form = Form(initial={'field': 'value'})</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ModelForms -->
+            <section id="model-forms" class="content-section">
+                <h2 class="section-heading">🏗️ ModelForms - формы на основе моделей</h2>
+                
+                <div class="definition-box">
+                    <h3>Создание ModelForm</h3>
+                    <p><strong>ModelForm</strong> автоматически создает поля формы на основе модели Django.</p>
+                    
+                    <div class="code-example">
+                        <h4>Модель и ModelForm</h4>
+                        <pre><code class="language-python"># models.py
+from django.db import models
+
+class Article(models.Model):
+    title = models.CharField(max_length=200, verbose_name='Заголовок')
+    slug = models.SlugField(max_length=200, unique=True, verbose_name='URL')
+    content = models.TextField(verbose_name='Содержание')
+    author = models.ForeignKey('auth.User', on_delete=models.CASCADE)
+    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True)
+    is_published = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return self.title
+
+# forms.py
+from django import forms
+from .models import Article, Category
+
+class ArticleForm(forms.ModelForm):
+    """Форма для создания и редактирования статей"""
+    class Meta:
+        model = Article
+        # Указываем поля, которые должны быть в форме
+        fields = ['title', 'slug', 'content', 'category', 'is_published']
+        # Или используем '__all__' для всех полей
+        # fields = '__all__'
+        
+        # Исключаем определенные поля
+        # exclude = ['author', 'views']
+        
+        # Кастомизация виджетов
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Введите заголовок статьи'
+            }),
+            'slug': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'article-title'
+            }),
+            'content': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 10,
+                'placeholder': 'Содержание статьи...'
+            }),
+            'category': forms.Select(attrs={'class': 'form-control'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        
+        # Кастомизация лейблов
+        labels = {
+            'title': 'Название статьи',
+            'slug': 'URL идентификатор',
+            'content': 'Текст статьи',
+        }
+        
+        # Текст помощи
+        help_texts = {
+            'slug': 'Уникальный идентификатор для URL (только латинские буквы, цифры, дефисы)',
+            'is_published': 'Опубликовать статью сразу после сохранения',
+        }
+        
+        # Сообщения об ошибках
+        error_messages = {
+            'title': {
+                'max_length': 'Заголовок не должен превышать 200 символов',
+                'required': 'Пожалуйста, введите заголовок статьи',
+            },
+            'slug': {
+                'unique': 'Статья с таким URL уже существует',
+            },
+        }</code></pre>
+                    </div>
+                    
+                    <h4>Использование ModelForm в представлениях</h4>
+                    <div class="code-example">
+                        <pre><code class="language-python"># views.py
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .models import Article
+from .forms import ArticleForm
+
+@login_required
+def create_article(request):
+    """Создание новой статьи"""
+    if request.method == 'POST':
+        form = ArticleForm(request.POST)
+        if form.is_valid():
+            article = form.save(commit=False)
+            article.author = request.user
+            article.save()
+            form.save_m2m()  # Для ManyToMany полей
+            messages.success(request, 'Статья успешно создана!')
+            return redirect('article_detail', slug=article.slug)
+    else:
+        form = ArticleForm()
+    
+    return render(request, 'articles/form.html', {'form': form})
+
+@login_required
+def update_article(request, slug):
+    """Редактирование существующей статьи"""
+    article = get_object_or_404(Article, slug=slug, author=request.user)
+    
+    if request.method == 'POST':
+        form = ArticleForm(request.POST, instance=article)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Статья успешно обновлена!')
+            return redirect('article_detail', slug=article.slug)
+    else:
+        form = ArticleForm(instance=article)
+    
+    return render(request, 'articles/form.html', {'form': form, 'article': article})
+
+@login_required
+def delete_article(request, slug):
+    """Удаление статьи"""
+    article = get_object_or_404(Article, slug=slug, author=request.user)
+    
+    if request.method == 'POST':
+        article.delete()
+        messages.success(request, 'Статья успешно удалена!')
+        return redirect('article_list')
+    
+    return render(request, 'articles/confirm_delete.html', {'article': article})</code></pre>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>FormSet для работы с несколькими объектами</h3>
+                    <pre><code class="language-python"># forms.py
+from django.forms import modelformset_factory
+from .models import Article
+
+# Создаем FormSet для работы с несколькими статьями
+ArticleFormSet = modelformset_factory(
+    Article,
+    form=ArticleForm,
+    extra=1,  # Количество пустых форм
+    max_num=10,  # Максимальное количество форм
+    can_delete=True,  # Разрешить удаление
+)
+
+# views.py
+def manage_articles(request):
+    """Управление несколькими статьями"""
+    if request.method == 'POST':
+        formset = ArticleFormSet(request.POST, queryset=Article.objects.filter(author=request.user))
+        if formset.is_valid():
+            instances = formset.save(commit=False)
+            for instance in instances:
+                if not instance.author_id:
+                    instance.author = request.user
+                instance.save()
+            formset.save_m2m()
+            messages.success(request, 'Статьи успешно обновлены!')
+            return redirect('article_list')
+    else:
+        formset = ArticleFormSet(queryset=Article.objects.filter(author=request.user))
+    
+    return render(request, 'articles/manage.html', {'formset': formset})
+
+# Шаблон для FormSet
+&lt;form method="post"&gt;
+    {% csrf_token %}
+    {{ formset.management_form }}
+    
+    {% for form in formset %}
+        &lt;div class="article-form"&gt;
+            {{ form.as_p }}
+            {% if form.instance.pk %}
+                {{ form.DELETE }} Удалить
+            {% endif %}
+        &lt;/div&gt;
+    {% endfor %}
+    
+    &lt;button type="submit"&gt;Сохранить все&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </div>
+            </section>
+
+            <!-- Валидация форм -->
+            <section id="validation" class="content-section">
+                <h2 class="section-heading">✅ Валидация форм</h2>
+                
+                <div class="validation-types">
+                    <h3>Типы валидации</h3>
+                    
+                    <div class="validation-grid">
+                        <div class="validation-card">
+                            <h4>Встроенные валидаторы</h4>
+                            <pre><code class="language-python">from django.core.validators import (
+    EmailValidator, URLValidator, MinValueValidator, 
+    MaxValueValidator, MinLengthValidator, MaxLengthValidator,
+    RegexValidator
+)
+
+class UserForm(forms.Form):
+    email = forms.EmailField(
+        validators=[EmailValidator(message='Введите корректный email')]
+    )
+    
+    age = forms.IntegerField(
+        validators=[
+            MinValueValidator(18, message='Минимальный возраст 18 лет'),
+            MaxValueValidator(100, message='Максимальный возраст 100 лет')
+        ]
+    )
+    
+    phone = forms.CharField(
+        validators=[
+            RegexValidator(
+                regex=r'^\+?1?\d{9,15}$',
+                message='Введите номер телефона в формате +79161234567'
+            )
+        ]
+    )
+    
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        validators=[MinLengthValidator(8)]
+    )</code></pre>
+                        </div>
+                        
+                        <div class="validation-card">
+                            <h4>Кастомная валидация полей</h4>
+                            <pre><code class="language-python">from django import forms
+from django.core.exceptions import ValidationError
+
+def validate_even(value):
+    """Проверяет, что число четное"""
+    if value % 2 != 0:
+        raise ValidationError('Число должно быть четным')
+
+def validate_username(value):
+    """Проверяет имя пользователя"""
+    if value.lower() == 'admin':
+        raise ValidationError('Имя "admin" зарезервировано')
+    if ' ' in value:
+        raise ValidationError('Имя не должно содержать пробелов')
+
+class RegistrationForm(forms.Form):
+    username = forms.CharField(
+        max_length=30,
+        validators=[validate_username]
+    )
+    
+    age = forms.IntegerField(
+        validators=[validate_even]
+    )
+    
+    # Валидация в методе clean_&lt;fieldname&gt;
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if len(username) &lt; 3:
+            raise ValidationError('Имя должно содержать минимум 3 символа')
+        return username.lower()  # Нормализуем данные</code></pre>
+                        </div>
+                        
+                        <div class="validation-card">
+                            <h4>Валидация всей формы</h4>
+                            <pre><code class="language-python">class OrderForm(forms.Form):
+    quantity = forms.IntegerField(min_value=1)
+    product_id = forms.IntegerField()
+    discount_code = forms.CharField(required=False)
+    
+    def clean(self):
+        """Валидация, зависящая от нескольких полей"""
+        cleaned_data = super().clean()
+        quantity = cleaned_data.get('quantity')
+        discount_code = cleaned_data.get('discount_code')
+        product_id = cleaned_data.get('product_id')
+        
+        # Проверка доступности товара
+        from .models import Product
+        try:
+            product = Product.objects.get(id=product_id)
+            if quantity > product.stock:
+                self.add_error('quantity', 
+                    f'Доступно только {product.stock} единиц товара')
+        except Product.DoesNotExist:
+            self.add_error('product_id', 'Товар не найден')
+        
+        # Проверка промокода
+        if discount_code:
+            from .models import Discount
+            try:
+                discount = Discount.objects.get(code=discount_code, is_active=True)
+                if discount.min_order > quantity:
+                    self.add_error('discount_code',
+                        f'Минимальный заказ для этого промокода: {discount.min_order}')
+            except Discount.DoesNotExist:
+                self.add_error('discount_code', 'Неверный промокод')
+        
+        return cleaned_data</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h3>Обработка ошибок в шаблонах</h3>
+                    <div class="code-example">
+                        <pre><code class="language-django">&lt;form method="post" novalidate&gt;
+    {% csrf_token %}
+    
+    {# Общие ошибки формы #}
+    {% if form.non_field_errors %}
+        &lt;div class="alert alert-danger"&gt;
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        &lt;/div&gt;
+    {% endif %}
+    
+    {% for field in form %}
+        &lt;div class="form-group {% if field.errors %}has-error{% endif %}"&gt;
+            {{ field.label_tag }}
+            {{ field }}
+            
+            {# Ошибки конкретного поля #}
+            {% if field.errors %}
+                &lt;div class="text-danger small"&gt;
+                    {% for error in field.errors %}
+                        {{ error }}
+                    {% endfor %}
+                &lt;/div&gt;
+            {% endif %}
+            
+            {# Текст помощи #}
+            {% if field.help_text %}
+                &lt;small class="form-text text-muted"&gt;
+                    {{ field.help_text }}
+                &lt;/small&gt;
+            {% endif %}
+        &lt;/div&gt;
+    {% endfor %}
+    
+    &lt;button type="submit" class="btn btn-primary"&gt;Отправить&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Виджеты форм -->
+            <section id="widgets" class="content-section">
+                <h2 class="section-heading">🎨 Виджеты форм</h2>
+                
+                <div class="widgets-overview">
+                    <h3>Встроенные виджеты</h3>
+                    
+                    <div class="widgets-grid">
+                        <div class="widget-card">
+                            <h4>TextInput</h4>
+                            <p>Однострочное текстовое поле</p>
+                            <pre><code class="language-python">forms.CharField(widget=forms.TextInput(
+    attrs={'class': 'form-control', 'placeholder': 'Введите текст'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>Textarea</h4>
+                            <p>Многострочное текстовое поле</p>
+                            <pre><code class="language-python">forms.CharField(widget=forms.Textarea(
+    attrs={'rows': 4, 'class': 'form-control'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>EmailInput</h4>
+                            <p>Поле для email</p>
+                            <pre><code class="language-python">forms.EmailField(widget=forms.EmailInput(
+    attrs={'type': 'email', 'class': 'form-control'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>PasswordInput</h4>
+                            <p>Поле для пароля</p>
+                            <pre><code class="language-python">forms.CharField(widget=forms.PasswordInput(
+    attrs={'class': 'form-control', 'render_value': True}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>Select</h4>
+                            <p>Выпадающий список</p>
+                            <pre><code class="language-python">forms.ChoiceField(widget=forms.Select(
+    attrs={'class': 'form-control'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>CheckboxInput</h4>
+                            <p>Чекбокс</p>
+                            <pre><code class="language-python">forms.BooleanField(widget=forms.CheckboxInput(
+    attrs={'class': 'form-check-input'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>RadioSelect</h4>
+                            <p>Радио-кнопки</p>
+                            <pre><code class="language-python">forms.ChoiceField(widget=forms.RadioSelect(
+    attrs={'class': 'form-check-input'}
+))</code></pre>
+                        </div>
+                        
+                        <div class="widget-card">
+                            <h4>DateInput</h4>
+                            <p>Поле для даты</p>
+                            <pre><code class="language-python">forms.DateField(widget=forms.DateInput(
+    attrs={'type': 'date', 'class': 'form-control'}
+))</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h3>Создание кастомных виджетов</h3>
+                    <div class="code-example">
+                        <pre><code class="language-python">from django import forms
+
+class StarRatingWidget(forms.TextInput):
+    """Кастомный виджет для рейтинга звездами"""
+    template_name = 'widgets/star_rating.html'
+    
+    def __init__(self, attrs=None):
+        default_attrs = {'class': 'star-rating', 'max': '5'}
+        if attrs:
+            default_attrs.update(attrs)
+        super().__init__(default_attrs)
+    
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        context['widget']['stars'] = range(1, 6)
+        return context
+
+class ColorPickerWidget(forms.TextInput):
+    """Виджет выбора цвета"""
+    template_name = 'widgets/color_picker.html'
+    
+    def __init__(self, attrs=None):
+        default_attrs = {'type': 'color', 'class': 'color-picker'}
+        if attrs:
+            default_attrs.update(attrs)
+        super().__init__(default_attrs)
+
+# Использование кастомных виджетов
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ['name', 'rating', 'color']
+        widgets = {
+            'rating': StarRatingWidget(),
+            'color': ColorPickerWidget(),
+        }
+
+# Шаблон для виджета star_rating.html
+&lt;div class="star-rating-widget"&gt;
+    {% for star in widget.stars %}
+        &lt;input type="radio" 
+               name="{{ widget.name }}" 
+               value="{{ star }}"
+               id="{{ widget.attrs.id }}_{{ star }}"
+               {% if widget.value == star|stringformat:"i" %}checked{% endif %}&gt;
+        &lt;label for="{{ widget.attrs.id }}_{{ star }}"&gt;★&lt;/label&gt;
+    {% endfor %}
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Продвинутые техники -->
+            <section id="advanced" class="content-section">
+                <h2 class="section-heading">🚀 Продвинутые техники работы с формами</h2>
+                
+                <div class="advanced-techniques">
+                    <div class="technique-card">
+                        <h3>Динамические формы</h3>
+                        <p>Формы, которые меняются в зависимости от данных</p>
+                        <pre><code class="language-python">class DynamicOrderForm(forms.Form):
+    """Форма заказа с динамическими полями"""
+    product_type = forms.ChoiceField(
+        choices=[('book', 'Книга'), ('course', 'Курс')],
+        widget=forms.RadioSelect
+    )
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        
+        # Динамически добавляем поле в зависимости от product_type
+        product_type = self.data.get('product_type') if self.data else None
+        
+        if product_type == 'book':
+            self.fields['author'] = forms.CharField(
+                label='Автор',
+                max_length=100
+            )
+            self.fields['isbn'] = forms.CharField(
+                label='ISBN',
+                max_length=13
+            )
+        elif product_type == 'course':
+            self.fields['duration'] = forms.IntegerField(
+                label='Длительность (часов)',
+                min_value=1
+            )
+            self.fields['level'] = forms.ChoiceField(
+                label='Уровень',
+                choices=[('beginner', 'Начинающий'), ('advanced', 'Продвинутый')]
+            )</code></pre>
+                    </div>
+                    
+                    <div class="technique-card">
+                        <h3>Формы с файлами</h3>
+                        <p>Обработка загрузки файлов</p>
+                        <pre><code class="language-python">from django import forms
+from django.core.files.storage import FileSystemStorage
+
+class FileUploadForm(forms.Form):
+    """Форма для загрузки файлов"""
+    title = forms.CharField(max_length=100)
+    description = forms.CharField(widget=forms.Textarea)
+    file = forms.FileField(
+        label='Выберите файл',
+        help_text='Максимальный размер: 5MB'
+    )
+    
+    def clean_file(self):
+        file = self.cleaned_data['file']
+        
+        # Проверка размера файла
+        max_size = 5 * 1024 * 1024  # 5MB
+        if file.size > max_size:
+            raise ValidationError('Файл слишком большой. Максимальный размер: 5MB')
+        
+        # Проверка расширения
+        allowed_extensions = ['.pdf', '.doc', '.docx', '.jpg', '.png']
+        if not any(file.name.lower().endswith(ext) for ext in allowed_extensions):
+            raise ValidationError(
+                f'Неподдерживаемый формат файла. Допустимые: {", ".join(allowed_extensions)}'
+            )
+        
+        return file
+
+# views.py
+def upload_file(request):
+    if request.method == 'POST':
+        form = FileUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            # Сохранение файла
+            fs = FileSystemStorage()
+            filename = fs.save(form.cleaned_data['file'].name, form.cleaned_data['file'])
+            
+            # Сохранение информации о файле в БД
+            UploadedFile.objects.create(
+                title=form.cleaned_data['title'],
+                description=form.cleaned_data['description'],
+                file=filename,
+                user=request.user
+            )
+            return redirect('file_list')
+    else:
+        form = FileUploadForm()
+    
+    return render(request, 'upload.html', {'form': form})
+
+{# Шаблон должен иметь enctype #}
+&lt;form method="post" enctype="multipart/form-data"&gt;
+    {% csrf_token %}
+    {{ form.as_p }}
+    &lt;button type="submit"&gt;Загрузить&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                    </div>
+                    
+                    <div class="technique-card">
+                        <h3>Формы с AJAX</h3>
+                        <p>Асинхронная обработка форм</p>
+                        <pre><code class="language-python"># views.py
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+@csrf_exempt
+def ajax_contact_view(request):
+    """Обработка формы через AJAX"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        form = ContactForm(data)
+        
+        if form.is_valid():
+            # Обработка данных
+            # send_email(form.cleaned_data)
+            
+            return JsonResponse({
+                'success': True,
+                'message': 'Сообщение отправлено успешно!'
+            })
+        else:
+            # Возвращаем ошибки
+            return JsonResponse({
+                'success': False,
+                'errors': form.errors
+            })
+    
+    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
+
+# JavaScript
+document.getElementById('contact-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    fetch('/ajax/contact/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            showSuccessMessage(result.message);
+        } else {
+            showErrors(result.errors);
+        }
+    });
+});</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Лучшие практики -->
+            <section id="best-practices" class="content-section">
+                <h2 class="section-heading">🏆 Лучшие практики</h2>
+                
+                <div class="best-practices-grid">
+                    <div class="practice-card">
+                        <h3>✅ Безопасность</h3>
+                        <ul>
+                            <li>Всегда используйте <code>{% csrf_token %}</code></li>
+                            <li>Валидируйте все пользовательские данные</li>
+                            <li>Используйте <code>ModelForm</code> для работы с моделями</li>
+                            <li>Экранируйте вывод в шаблонах</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Производительность</h3>
+                        <ul>
+                            <li>Используйте <code>select_related</code> для ForeignKey</li>
+                            <li>Кэшируйте статические данные форм</li>
+                            <li>Оптимизируйте валидацию больших форм</li>
+                            <li>Используйте пагинацию для FormSet</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ UX/UI</h3>
+                        <ul>
+                            <li>Добавляйте понятные labels и help_text</li>
+                            <li>Используйте соответствующие типы полей</li>
+                            <li>Группируйте связанные поля</li>
+                            <li>Показывайте ошибки рядом с полями</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="practice-card">
+                        <h3>✅ Поддерживаемость</h3>
+                        <ul>
+                            <li>Разделяйте большие формы на подформы</li>
+                            <li>Создавайте базовые классы для общих полей</li>
+                            <li>Используйте константы для choices</li>
+                            <li>Документируйте сложную логику валидации</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="cheatsheet-box">
+                    <h3>📋 Шпаргалка по формам Django</h3>
+                    <div class="cheatsheet">
+                        <div class="cheatsheet-column">
+                            <h4>Создание форм</h4>
+                            <pre><code class="language-python"># Обычная форма
+class MyForm(forms.Form):
+    field = forms.CharField()
+
+# Форма на основе модели
+class MyModelForm(forms.ModelForm):
+    class Meta:
+        model = MyModel
+        fields = ['field1', 'field2']</code></pre>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Валидация</h4>
+                            <pre><code class="language-python"># В представлении
+if form.is_valid():
+    data = form.cleaned_data
+
+# Кастомная валидация
+def clean_field(self):
+    value = self.cleaned_data['field']
+    if условие:
+        raise ValidationError('Ошибка')
+    return value</code></pre>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Работа в шаблонах</h4>
+                            <pre><code class="language-django">&lt;form method="post"&gt;
+    {% csrf_token %}
+    {{ form.as_p }}
+    &lt;button type="submit"&gt;Отправить&lt;/button&gt;
+&lt;/form&gt;
+
+{# Ручной рендеринг #}
+{{ form.field.label_tag }}
+{{ form.field }}
+{{ form.field.errors }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="section3-questions.html" class="nav-button prev">← Вопросы раздела 3</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic4-2-theory.html" class="nav-button next">Валидация форм →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Классы форм Django.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

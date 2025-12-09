@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Представления на основе классов | Django REST Framework</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#introduction" class="nav-link">Введение</a>
+                    <a href="#apiview" class="nav-link">APIView</a>
+                    <a href="#generic" class="nav-link">Generic Views</a>
+                    <a href="#mixins" class="nav-link">Mixins</a>
+                    <a href="#viewsets" class="nav-link">ViewSets</a>
+                    <a href="#custom" class="nav-link">Кастомные Views</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic5-1-theory.html">Раздел 5: Django REST Framework</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Представления на основе классов</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Представления на основе классов</h1>
+            <p class="theory-subtitle">Изучаем различные типы классовых представлений в Django REST Framework для создания мощных API</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section id="introduction" class="content-section">
+                <h2 class="section-heading">📚 Введение в классовые представления DRF</h2>
+                <div class="content-box">
+                    <p><strong>Классовые представления</strong> в Django REST Framework предоставляют мощный и гибкий способ создания API endpoints. Они позволяют повторно использовать код, разделять ответственность и создавать сложные API с минимальными усилиями.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основные преимущества:</strong> Наследование, миксины, переиспользование кода, разделение методов по HTTP запросам, встроенная функциональность для общих задач.
+                    </div>
+                    
+                    <div class="cbv-hierarchy">
+                        <h3>Иерархия классов представлений в DRF</h3>
+                        <div class="hierarchy-tree">
+                            <div class="tree-level">
+                                <div class="tree-node"><code>View</code> (Django)</div>
+                            </div>
+                            <div class="tree-level">
+                                <div class="tree-arrow">↓</div>
+                                <div class="tree-node"><code>APIView</code> (DRF Base)</div>
+                            </div>
+                            <div class="tree-level">
+                                <div class="tree-branch">
+                                    <div class="tree-arrow">↙</div>
+                                    <div class="tree-node"><code>GenericAPIView</code></div>
+                                    <div class="tree-arrow">↘</div>
+                                </div>
+                            </div>
+                            <div class="tree-level">
+                                <div class="tree-branch">
+                                    <div class="tree-column">
+                                        <div class="tree-node"><code>ListAPIView</code></div>
+                                        <div class="tree-node"><code>CreateAPIView</code></div>
+                                    </div>
+                                    <div class="tree-column">
+                                        <div class="tree-node"><code>RetrieveAPIView</code></div>
+                                        <div class="tree-node"><code>UpdateAPIView</code></div>
+                                        <div class="tree-node"><code>DestroyAPIView</code></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tree-level">
+                                <div class="tree-arrow">↓</div>
+                                <div class="tree-node"><code>ModelViewSet</code> (Все CRUD)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cbv-comparison">
+                        <h3>Сравнение подходов к созданию представлений</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Подход</th>
+                                    <th>Плюсы</th>
+                                    <th>Минусы</th>
+                                    <th>Когда использовать</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Функциональные представления</strong></td>
+                                    <td>Простота, прямота, полный контроль</td>
+                                    <td>Повторение кода, сложность поддержки</td>
+                                    <td>Простые endpoints, прототипы</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>APIView</strong></td>
+                                    <td>Гибкость, разделение методов, наследование</td>
+                                    <td>Больше кода чем у Generic Views</td>
+                                    <td>Сложная бизнес-логика, кастомные endpoints</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Generic Views</strong></td>
+                                    <td>Минимум кода, стандартные паттерны</td>
+                                    <td>Меньше гибкости</td>
+                                    <td>Стандартные CRUD операции</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>ViewSets</strong></td>
+                                    <td>Автоматическая маршрутизация, максимум переиспользования</td>
+                                    <td>Сложнее для понимания новичкам</td>
+                                    <td>Полные ресурсы с CRUD, большие API</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APIView -->
+            <section id="apiview" class="content-section">
+                <h2 class="section-heading">🔧 APIView - базовый класс представлений</h2>
+                
+                <div class="apiview-intro">
+                    <h3>Что такое APIView?</h3>
+                    <p><strong>APIView</strong> — это базовый класс для всех представлений в DRF. Он наследуется от Django's <code>View</code> класса и добавляет функциональность, специфичную для REST API, такую как парсинг запросов, рендеринг ответов и обработка исключений.</p>
+                    
+                    <div class="code-example">
+                        <h4>Базовая структура APIView</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from .models import Article
+from .serializers import ArticleSerializer
+
+class ArticleListAPIView(APIView):
+    """
+    API endpoint для получения списка статей и создания новых.
+    """
+    
+    def get(self, request, format=None):
+        """Обработка GET запросов - список статей"""
+        articles = Article.objects.filter(is_published=True)
+        serializer = ArticleSerializer(articles, many=True)
+        return Response(serializer.data)
+    
+    def post(self, request, format=None):
+        """Обработка POST запросов - создание статьи"""
+        serializer = ArticleSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(author=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class ArticleDetailAPIView(APIView):
+    """
+    API endpoint для работы с конкретной статьей.
+    """
+    
+    def get_object(self, pk):
+        """Получение статьи или возврат 404"""
+        try:
+            return Article.objects.get(pk=pk, is_published=True)
+        except Article.DoesNotExist:
+            raise Http404
+    
+    def get(self, request, pk, format=None):
+        """Получение конкретной статьи"""
+        article = self.get_object(pk)
+        serializer = ArticleSerializer(article)
+        return Response(serializer.data)
+    
+    def put(self, request, pk, format=None):
+        """Полное обновление статьи"""
+        article = self.get_object(pk)
+        serializer = ArticleSerializer(article, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def patch(self, request, pk, format=None):
+        """Частичное обновление статьи"""
+        article = self.get_object(pk)
+        serializer = ArticleSerializer(article, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def delete(self, request, pk, format=None):
+        """Удаление статьи"""
+        article = self.get_object(pk)
+        article.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)</code></pre>
+                    </div>
+                </div>
+                
+                <div class="apiview-methods">
+                    <h3>Методы и атрибуты APIView</h3>
+                    
+                    <div class="methods-grid">
+                        <div class="method-card">
+                            <h4>HTTP методы</h4>
+                            <p>Основные методы для обработки запросов:</p>
+                            <pre><code class="language-python">def get(self, request, *args, **kwargs)
+def post(self, request, *args, **kwargs)
+def put(self, request, *args, **kwargs)
+def patch(self, request, *args, **kwargs)
+def delete(self, request, *args, **kwargs)
+def head(self, request, *args, **kwargs)
+def options(self, request, *args, **kwargs)</code></pre>
+                        </div>
+                        
+                        <div class="method-card">
+                            <h4>Атрибуты класса</h4>
+                            <p>Настройка поведения представления:</p>
+                            <pre><code class="language-python">class MyAPIView(APIView):
+    # Аутентификация
+    authentication_classes = [SessionAuthentication]
+    
+    # Разрешения
+    permission_classes = [IsAuthenticated]
+    
+    # Парсеры
+    parser_classes = [JSONParser, FormParser]
+    
+    # Рендереры
+    renderer_classes = [JSONRenderer]
+    
+    # Дросселирование
+    throttle_classes = [UserRateThrottle]
+    
+    # Версионирование
+    versioning_class = QueryParameterVersioning</code></pre>
+                        </div>
+                        
+                        <div class="method-card">
+                            <h4>Методы жизненного цикла</h4>
+                            <p>Методы, вызываемые в процессе обработки запроса:</p>
+                            <pre><code class="language-python">def initial(self, request, *args, **kwargs):
+    # Вызывается первым
+    
+def dispatch(self, request, *args, **kwargs):
+    # Определяет, какой метод вызвать
+    
+def handle_exception(self, exc):
+    # Обработка исключений
+    
+def finalize_response(self, request, response, *args, **kwargs):
+    # Финальная обработка ответа</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="apiview-examples">
+                    <h3>Практические примеры APIView</h3>
+                    
+                    <div class="example-card">
+                        <h4>Пример 1: API с бизнес-логикой</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.utils import timezone
+from datetime import timedelta
+from .models import Order, Product
+from .serializers import OrderSerializer
+
+class OrderAPIView(APIView):
+    """API для работы с заказами со сложной бизнес-логикой"""
+    
+    def get(self, request):
+        """Получение заказов пользователя с фильтрацией"""
+        user = request.user
+        
+        # Фильтрация по статусу
+        status_filter = request.query_params.get('status')
+        queryset = Order.objects.filter(user=user)
+        
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        # Фильтрация по дате
+        date_from = request.query_params.get('date_from')
+        if date_from:
+            queryset = queryset.filter(created_at__gte=date_from)
+        
+        date_to = request.query_params.get('date_to')
+        if date_to:
+            queryset = queryset.filter(created_at__lte=date_to)
+        
+        serializer = OrderSerializer(queryset, many=True)
+        return Response(serializer.data)
+    
+    def post(self, request):
+        """Создание нового заказа с валидацией"""
+        serializer = OrderSerializer(data=request.data)
+        
+        if serializer.is_valid():
+            # Проверка наличия товаров
+            product_ids = [item['product_id'] for item in request.data.get('items', [])]
+            products = Product.objects.filter(id__in=product_ids)
+            
+            if len(products) != len(product_ids):
+                missing_ids = set(product_ids) - set(products.values_list('id', flat=True))
+                return Response(
+                    {'error': f'Товары с ID {missing_ids} не найдены'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Проверка доступности товаров
+            unavailable_products = []
+            for product in products:
+                if product.stock < 1:
+                    unavailable_products.append(product.name)
+            
+            if unavailable_products:
+                return Response(
+                    {'error': f'Товары закончились: {", ".join(unavailable_products)}'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Создание заказа
+            order = serializer.save(user=request.user)
+            
+            # Резервирование товаров
+            for product in products:
+                product.stock -= 1
+                product.save()
+            
+            return Response(
+                OrderSerializer(order).data,
+                status=status.HTTP_201_CREATED
+            )
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def put(self, request, order_id):
+        """Обновление заказа (например, отмена)"""
+        try:
+            order = Order.objects.get(id=order_id, user=request.user)
+        except Order.DoesNotExist:
+            return Response(
+                {'error': 'Заказ не найден'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Проверка возможности отмены
+        if order.status == 'shipped':
+            return Response(
+                {'error': 'Нельзя отменить отправленный заказ'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Обновление статуса
+        new_status = request.data.get('status')
+        if new_status == 'cancelled':
+            order.status = 'cancelled'
+            order.cancelled_at = timezone.now()
+            order.save()
+            
+            # Возврат товаров на склад
+            for item in order.items.all():
+                item.product.stock += item.quantity
+                item.product.save()
+        
+        serializer = OrderSerializer(order)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 2: API с файлами</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework import status
+import os
+from django.core.files.storage import default_storage
+from .models import Document
+from .serializers import DocumentSerializer
+
+class DocumentUploadAPIView(APIView):
+    """API для загрузки документов"""
+    parser_classes = [MultiPartParser, FormParser]
+    
+    def post(self, request):
+        """Загрузка документа"""
+        file_obj = request.FILES.get('file')
+        
+        if not file_obj:
+            return Response(
+                {'error': 'Файл не предоставлен'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Проверка типа файла
+        allowed_extensions = ['.pdf', '.doc', '.docx', '.txt']
+        file_extension = os.path.splitext(file_obj.name)[1].lower()
+        
+        if file_extension not in allowed_extensions:
+            return Response(
+                {'error': f'Неподдерживаемый формат файла. Допустимые: {", ".join(allowed_extensions)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Проверка размера файла (максимум 10MB)
+        max_size = 10 * 1024 * 1024  # 10MB
+        if file_obj.size > max_size:
+            return Response(
+                {'error': 'Файл слишком большой. Максимальный размер: 10MB'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Сохранение файла
+        file_path = default_storage.save(f'documents/{file_obj.name}', file_obj)
+        
+        # Создание записи в базе данных
+        document = Document.objects.create(
+            user=request.user,
+            file=file_path,
+            original_filename=file_obj.name,
+            file_size=file_obj.size,
+            file_type=file_extension
+        )
+        
+        serializer = DocumentSerializer(document)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+    def get(self, request):
+        """Получение списка документов пользователя"""
+        documents = Document.objects.filter(user=request.user)
+        serializer = DocumentSerializer(documents, many=True)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 3: API с пагинацией и фильтрацией</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.pagination import PageNumberPagination
+from django.db.models import Q
+from .models import Product
+from .serializers import ProductSerializer
+
+class ProductListAPIView(APIView):
+    """API для получения списка товаров с пагинацией и фильтрацией"""
+    
+    class ProductPagination(PageNumberPagination):
+        page_size = 20
+        page_size_query_param = 'page_size'
+        max_page_size = 100
+    
+    def get(self, request):
+        """Получение товаров с фильтрацией и пагинацией"""
+        queryset = Product.objects.filter(is_available=True)
+        
+        # Поиск по названию
+        search_query = request.query_params.get('search')
+        if search_query:
+            queryset = queryset.filter(
+                Q(name__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
+        
+        # Фильтрация по категории
+        category_id = request.query_params.get('category_id')
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)
+        
+        # Фильтрация по цене
+        min_price = request.query_params.get('min_price')
+        if min_price:
+            queryset = queryset.filter(price__gte=float(min_price))
+        
+        max_price = request.query_params.get('max_price')
+        if max_price:
+            queryset = queryset.filter(price__lte=float(max_price))
+        
+        # Сортировка
+        sort_by = request.query_params.get('sort', 'name')
+        sort_order = request.query_params.get('order', 'asc')
+        
+        if sort_order == 'desc':
+            sort_by = f'-{sort_by}'
+        
+        queryset = queryset.order_by(sort_by)
+        
+        # Пагинация
+        paginator = self.ProductPagination()
+        page = paginator.paginate_queryset(queryset, request)
+        
+        if page is not None:
+            serializer = ProductSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+        
+        # Если пагинация не используется
+        serializer = ProductSerializer(queryset, many=True)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generic Views -->
+            <section id="generic" class="content-section">
+                <h2 class="section-heading">🏗️ Generic Views - готовые представления</h2>
+                
+                <div class="generic-views-intro">
+                    <h3>Что такое Generic Views?</h3>
+                    <p><strong>Generic Views</strong> — это готовые классы представлений для типовых операций с данными. Они предоставляют стандартные реализации для CRUD операций, что позволяет создавать API endpoints с минимальным количеством кода.</p>
+                    
+                    <div class="info-box">
+                        <strong>🎯 Преимущества:</strong> Меньше кода, стандартные паттерны, встроенная функциональность, легкая настройка через атрибуты класса.
+                    </div>
+                </div>
+                
+                <div class="generic-views-types">
+                    <h3>Типы Generic Views</h3>
+                    
+                    <div class="views-grid">
+                        <div class="view-card">
+                            <h4>CreateAPIView</h4>
+                            <p>Только создание объектов</p>
+                            <pre><code class="language-python">from rest_framework.generics import CreateAPIView
+
+class ProductCreateView(CreateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    permission_classes = [IsAdminUser]
+    
+    # POST /products/</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>ListAPIView</h4>
+                            <p>Только список объектов</p>
+                            <pre><code class="language-python">from rest_framework.generics import ListAPIView
+
+class ProductListView(ListAPIView):
+    queryset = Product.objects.filter(is_available=True)
+    serializer_class = ProductSerializer
+    pagination_class = PageNumberPagination
+    
+    # GET /products/</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>RetrieveAPIView</h4>
+                            <p>Получение одного объекта</p>
+                            <pre><code class="language-python">from rest_framework.generics import RetrieveAPIView
+
+class ProductDetailView(RetrieveAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_field = 'slug'  # По умолчанию 'pk'
+    
+    # GET /products/{slug}/</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>UpdateAPIView</h4>
+                            <p>Обновление объекта</p>
+                            <pre><code class="language-python">from rest_framework.generics import UpdateAPIView
+
+class ProductUpdateView(UpdateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    permission_classes = [IsAdminUser]
+    
+    # PUT /products/{pk}/</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>DestroyAPIView</h4>
+                            <p>Удаление объекта</p>
+                            <pre><code class="language-python">from rest_framework.generics import DestroyAPIView
+
+class ProductDeleteView(DestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    permission_classes = [IsAdminUser]
+    
+    # DELETE /products/{pk}/</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>ListCreateAPIView</h4>
+                            <p>Список + создание</p>
+                            <pre><code class="language-python">from rest_framework.generics import ListCreateAPIView
+
+class ProductListCreateView(ListCreateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    
+    # GET /products/  - список
+    # POST /products/ - создание</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>RetrieveUpdateAPIView</h4>
+                            <p>Получение + обновление</p>
+                            <pre><code class="language-python">from rest_framework.generics import RetrieveUpdateAPIView
+
+class ProductRetrieveUpdateView(RetrieveUpdateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    
+    # GET /products/{pk}/  - получение
+    # PUT /products/{pk}/  - обновление</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>RetrieveDestroyAPIView</h4>
+                            <p>Получение + удаление</p>
+                            <pre><code class="language-python">from rest_framework.generics import RetrieveDestroyAPIView
+
+class ProductRetrieveDestroyView(RetrieveDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    
+    # GET /products/{pk}/     - получение
+    # DELETE /products/{pk}/  - удаление</code></pre>
+                        </div>
+                        
+                        <div class="view-card">
+                            <h4>RetrieveUpdateDestroyAPIView</h4>
+                            <p>Получение + обновление + удаление</p>
+                            <pre><code class="language-python">from rest_framework.generics import RetrieveUpdateDestroyAPIView
+
+class ProductDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    
+    # GET /products/{pk}/     - получение
+    # PUT /products/{pk}/     - обновление
+    # DELETE /products/{pk}/  - удаление</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="generic-views-examples">
+                    <h3>Практические примеры Generic Views</h3>
+                    
+                    <div class="example-card">
+                        <h4>Пример 1: Полный CRUD для статей</h4>
+                        <pre><code class="language-python">from rest_framework.generics import (
+    ListCreateAPIView, RetrieveUpdateDestroyAPIView
+)
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
+from .models import Article
+from .serializers import ArticleSerializer
+from .permissions import IsAuthorOrReadOnly
+
+class ArticleListCreateView(ListCreateAPIView):
+    """
+    GET: Список статей
+    POST: Создание новой статьи
+    """
+    serializer_class = ArticleSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+    
+    # Фильтрация и поиск
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['category', 'author', 'is_published']
+    search_fields = ['title', 'content']
+    ordering_fields = ['created_at', 'updated_at', 'views']
+    ordering = ['-created_at']  # Сортировка по умолчанию
+    
+    def get_queryset(self):
+        """Фильтрация queryset"""
+        queryset = Article.objects.all()
+        
+        # Только опубликованные для неавторизованных
+        if not self.request.user.is_authenticated:
+            queryset = queryset.filter(is_published=True)
+        
+        # Авторизованные видят свои черновики
+        elif not self.request.user.is_staff:
+            queryset = queryset.filter(
+                Q(is_published=True) | Q(author=self.request.user)
+            )
+        
+        return queryset
+    
+    def perform_create(self, serializer):
+        """Автоматически устанавливаем автора при создании"""
+        serializer.save(author=self.request.user)
+
+class ArticleDetailView(RetrieveUpdateDestroyAPIView):
+    """
+    GET: Получение статьи
+    PUT: Полное обновление
+    PATCH: Частичное обновление
+    DELETE: Удаление статьи
+    """
+    queryset = Article.objects.all()
+    serializer_class = ArticleSerializer
+    permission_classes = [IsAuthorOrReadOnly]
+    lookup_field = 'slug'  # Используем slug вместо id
+    
+    def perform_update(self, serializer):
+        """Обновление времени изменения"""
+        serializer.save(updated_at=timezone.now())
+    
+    def retrieve(self, request, *args, **kwargs):
+        """Увеличение счетчика просмотров при получении"""
+        instance = self.get_object()
+        instance.views += 1
+        instance.save()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 2: API для комментариев</h4>
+                        <pre><code class="language-python">from rest_framework.generics import ListCreateAPIView, DestroyAPIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
+from .models import Comment, Article
+from .serializers import CommentSerializer
+
+class CommentListView(ListCreateAPIView):
+    """Список комментариев к статье + создание нового"""
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Комментарии для конкретной статьи"""
+        article_id = self.kwargs.get('article_id')
+        return Comment.objects.filter(
+            article_id=article_id,
+            is_active=True
+        ).select_related('user')
+    
+    def perform_create(self, serializer):
+        """Создание комментария с привязкой к статье"""
+        article_id = self.kwargs.get('article_id')
+        try:
+            article = Article.objects.get(id=article_id, is_published=True)
+        except Article.DoesNotExist:
+            raise PermissionDenied('Статья не найдена или не опубликована')
+        
+        serializer.save(user=self.request.user, article=article)
+
+class CommentDeleteView(DestroyAPIView):
+    """Удаление комментария (только автором или администратором)"""
+    queryset = Comment.objects.all()
+    permission_classes = [IsAuthenticated]
+    
+    def get_object(self):
+        """Получение комментария с проверкой прав"""
+        comment = super().get_object()
+        
+        # Проверка прав: автор комментария или администратор
+        if comment.user != self.request.user and not self.request.user.is_staff:
+            raise PermissionDenied('Вы не можете удалить этот комментарий')
+        
+        return comment
+    
+    def perform_destroy(self, instance):
+        """Мягкое удаление (установка is_active=False)"""
+        instance.is_active = False
+        instance.save()</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 3: API с вложенными ресурсами</h4>
+                        <pre><code class="language-python">from rest_framework.generics import (
+    ListAPIView, CreateAPIView, RetrieveUpdateDestroyAPIView
+)
+from django.shortcuts import get_object_or_404
+from .models import Order, OrderItem, Product
+from .serializers import OrderSerializer, OrderItemSerializer
+
+class UserOrderListView(ListAPIView):
+    """Список заказов пользователя"""
+    serializer_class = OrderSerializer
+    
+    def get_queryset(self):
+        return Order.objects.filter(
+            user=self.request.user
+        ).prefetch_related('items').order_by('-created_at')
+
+class OrderCreateView(CreateAPIView):
+    """Создание нового заказа"""
+    serializer_class = OrderSerializer
+    
+    def perform_create(self, serializer):
+        """Создание заказа с привязкой пользователя"""
+        order = serializer.save(user=self.request.user)
+        
+        # Создание элементов заказа из корзины
+        cart_items = self.request.data.get('items', [])
+        for item_data in cart_items:
+            product = get_object_or_404(Product, id=item_data['product_id'])
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                quantity=item_data['quantity'],
+                price=product.price
+            )
+
+class OrderItemListView(ListAPIView):
+    """Список элементов конкретного заказа"""
+    serializer_class = OrderItemSerializer
+    
+    def get_queryset(self):
+        order_id = self.kwargs.get('order_id')
+        return OrderItem.objects.filter(
+            order_id=order_id,
+            order__user=self.request.user  # Проверка прав
+        ).select_related('product')
+
+class OrderDetailView(RetrieveUpdateDestroyAPIView):
+    """Детальная информация о заказе"""
+    serializer_class = OrderSerializer
+    
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
+    
+    def perform_update(self, serializer):
+        """Обновление заказа с проверкой статуса"""
+        order = self.get_object()
+        
+        # Нельзя обновлять отправленные или отмененные заказы
+        if order.status in ['shipped', 'cancelled', 'delivered']:
+            raise PermissionDenied('Нельзя изменить заказ в текущем статусе')
+        
+        serializer.save()</code></pre>
+                    </div>
+                </div>
+                
+                <div class="generic-views-methods">
+                    <h3>Методы GenericAPIView для переопределения</h3>
+                    
+                    <div class="methods-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Метод</th>
+                                    <th>Описание</th>
+                                    <th>Когда переопределять</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>get_queryset()</code></td>
+                                    <td>Возвращает queryset для операции</td>
+                                    <td>Фильтрация, ограничение доступа</td>
+                                </tr>
+                                <tr>
+                                    <td><code>get_serializer_class()</code></td>
+                                    <td>Возвращает класс сериализатора</td>
+                                    <td>Разные сериализаторы для разных действий</td>
+                                </tr>
+                                <tr>
+                                    <td><code>get_serializer_context()</code></td>
+                                    <td>Контекст для сериализатора</td>
+                                    <td>Добавление данных в контекст</td>
+                                </tr>
+                                <tr>
+                                    <td><code>get_object()</code></td>
+                                    <td>Получение объекта для детальных операций</td>
+                                    <td>Кастомная логика получения объекта</td>
+                                </tr>
+                                <tr>
+                                    <td><code>perform_create()</code></td>
+                                    <td>Выполняется при создании</td>
+                                    <td>Дополнительная логика перед сохранением</td>
+                                </tr>
+                                <tr>
+                                    <td><code>perform_update()</code></td>
+                                    <td>Выполняется при обновлении</td>
+                                    <td>Дополнительная логика перед обновлением</td>
+                                </tr>
+                                <tr>
+                                    <td><code>perform_destroy()</code></td>
+                                    <td>Выполняется при удалении</td>
+                                    <td>Дополнительная логика перед удалением</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mixins -->
+            <section id="mixins" class="content-section">
+                <h2 class="section-heading">🧩 Mixins - компоненты для кастомных представлений</h2>
+                
+                <div class="mixins-intro">
+                    <h3>Что такое Mixins?</h3>
+                    <p><strong>Mixins</strong> — это классы, которые предоставляют отдельные куски функциональности. Их можно комбинировать с <code>GenericAPIView</code> для создания кастомных представлений с нужным набором действий.</p>
+                    
+                    <div class="info-box">
+                        <strong>🎯 Преимущества mixins:</strong> Гибкая комбинация функциональности, создание кастомных ViewSets, повторное использование кода, модульный дизайн.
+                    </div>
+                </div>
+                
+                <div class="mixins-types">
+                    <h3>Основные Mixins в DRF</h3>
+                    
+                    <div class="mixins-grid">
+                        <div class="mixin-card">
+                            <h4>CreateModelMixin</h4>
+                            <p>Создание объектов</p>
+                            <pre><code class="language-python">from rest_framework.mixins import CreateModelMixin
+
+class MyView(CreateModelMixin, GenericAPIView):
+    def post(self, request, *args, **kwargs):
+        return self.create(request, *args, **kwargs)</code></pre>
+                        </div>
+                        
+                        <div class="mixin-card">
+                            <h4>ListModelMixin</h4>
+                            <p>Получение списка объектов</p>
+                            <pre><code class="language-python">from rest_framework.mixins import ListModelMixin
+
+class MyView(ListModelMixin, GenericAPIView):
+    def get(self, request, *args, **kwargs):
+        return self.list(request, *args, **kwargs)</code></pre>
+                        </div>
+                        
+                        <div class="mixin-card">
+                            <h4>RetrieveModelMixin</h4>
+                            <p>Получение одного объекта</p>
+                            <pre><code class="language-python">from rest_framework.mixins import RetrieveModelMixin
+
+class MyView(RetrieveModelMixin, GenericAPIView):
+    def get(self, request, *args, **kwargs):
+        return self.retrieve(request, *args, **kwargs)</code></pre>
+                        </div>
+                        
+                        <div class="mixin-card">
+                            <h4>UpdateModelMixin</h4>
+                            <p>Обновление объектов</p>
+                            <pre><code class="language-python">from rest_framework.mixins import UpdateModelMixin
+
+class MyView(UpdateModelMixin, GenericAPIView):
+    def put(self, request, *args, **kwargs):
+        return self.update(request, *args, **kwargs)
+    
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)</code></pre>
+                        </div>
+                        
+                        <div class="mixin-card">
+                            <h4>DestroyModelMixin</h4>
+                            <p>Удаление объектов</p>
+                            <pre><code class="language-python">from rest_framework.mixins import DestroyModelMixin
+
+class MyView(DestroyModelMixin, GenericAPIView):
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mixins-examples">
+                    <h3>Примеры использования Mixins</h3>
+                    
+                    <div class="example-card">
+                        <h4>Пример 1: Кастомное представление с выбранными действиями</h4>
+                        <pre><code class="language-python">from rest_framework.mixins import (
+    ListModelMixin, RetrieveModelMixin, CreateModelMixin
+)
+from rest_framework.generics import GenericAPIView
+from rest_framework.permissions import IsAuthenticated
+from .models import Review
+from .serializers import ReviewSerializer
+
+class ReviewView(ListModelMixin,
+                 RetrieveModelMixin,
+                 CreateModelMixin,
+                 GenericAPIView):
+    """
+    Кастомное представление для отзывов:
+    - GET /reviews/ - список отзывов
+    - GET /reviews/{id}/ - детали отзыва
+    - POST /reviews/ - создание отзыва
+    (без обновления и удаления)
+    """
+    queryset = Review.objects.filter(is_approved=True)
+    serializer_class = ReviewSerializer
+    
+    def get_permissions(self):
+        """Разные разрешения для разных методов"""
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        return []
+    
+    def get(self, request, *args, **kwargs):
+        """Обработка GET запросов"""
+        if 'pk' in kwargs:
+            return self.retrieve(request, *args, **kwargs)
+        return self.list(request, *args, **kwargs)
+    
+    def post(self, request, *args, **kwargs):
+        """Обработка POST запросов"""
+        return self.create(request, *args, **kwargs)
+    
+    def perform_create(self, serializer):
+        """Сохранение отзыва с автором"""
+        serializer.save(user=self.request.user)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 2: Только чтение для публичных данных</h4>
+                        <pre><code class="language-python">from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
+from rest_framework.generics import GenericAPIView
+from django.db.models import Count, Q
+from .models import Product
+from .serializers import ProductSerializer
+
+class PublicProductView(ListModelMixin, RetrieveModelMixin, GenericAPIView):
+    """
+    Публичный API для товаров (только чтение)
+    """
+    serializer_class = ProductSerializer
+    
+    def get_queryset(self):
+        """Только доступные товары"""
+        return Product.objects.filter(
+            is_available=True,
+            is_approved=True
+        ).select_related('category').prefetch_related('images')
+    
+    def get(self, request, *args, **kwargs):
+        """Обработка GET запросов"""
+        if 'pk' in kwargs:
+            return self.retrieve(request, *args, **kwargs)
+        return self.list(request, *args, **kwargs)
+    
+    def list(self, request, *args, **kwargs):
+        """Дополнительная логика для списка"""
+        response = super().list(request, *args, **kwargs)
+        
+        # Добавляем метаданные в ответ
+        response.data['meta'] = {
+            'total_products': self.get_queryset().count(),
+            'categories_count': self.get_queryset().values('category').distinct().count(),
+            'average_price': self.get_queryset().aggregate(
+                avg_price=Avg('price')
+            )['avg_price']
+        }
+        
+        return response</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 3: Административное представление с дополнительными действиями</h4>
+                        <pre><code class="language-python">from rest_framework.mixins import (
+    ListModelMixin, RetrieveModelMixin, 
+    UpdateModelMixin, DestroyModelMixin
+)
+from rest_framework.generics import GenericAPIView
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
+from .models import UserReport
+from .serializers import UserReportSerializer
+
+class AdminReportView(ListModelMixin,
+                      RetrieveModelMixin,
+                      UpdateModelMixin,
+                      DestroyModelMixin,
+                      GenericAPIView):
+    """
+    Административный API для отчетов пользователей
+    """
+    queryset = UserReport.objects.all()
+    serializer_class = UserReportSerializer
+    permission_classes = [IsAdminUser]
+    
+    def get(self, request, *args, **kwargs):
+        if 'pk' in kwargs:
+            return self.retrieve(request, *args, **kwargs)
+        return self.list(request, *args, **kwargs)
+    
+    def put(self, request, *args, **kwargs):
+        return self.update(request, *args, **kwargs)
+    
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
+    
+    def delete(self, request, *args, **kwargs):
+        return self.destroy(request, *args, **kwargs)
+    
+    @action(detail=True, methods=['post'])
+    def resolve(self, request, pk=None):
+        """Кастомное действие: отметка отчета как решенного"""
+        report = self.get_object()
+        report.status = 'resolved'
+        report.resolved_by = request.user
+        report.resolved_at = timezone.now()
+        report.save()
+        
+        serializer = self.get_serializer(report)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def unresolved(self, request):
+        """Список нерешенных отчетов"""
+        unresolved_reports = self.get_queryset().filter(status='pending')
+        serializer = self.get_serializer(unresolved_reports, many=True)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ViewSets -->
+            <section id="viewsets" class="content-section">
+                <h2 class="section-heading">👁️ ViewSets - объединенные представления</h2>
+                
+                <div class="viewsets-intro">
+                    <h3>Что такое ViewSets?</h3>
+                    <p><strong>ViewSets</strong> — это особый тип представлений, который объединяет логику для набора связанных действий в одном классе. Они автоматически генерируют URL маршруты при использовании с роутерами.</p>
+                    
+                    <div class="info-box">
+                        <strong>🎯 Ключевая особенность:</strong> ViewSets объединяют несколько операций (list, create, retrieve, update, destroy) в одном классе и работают в паре с роутерами для автоматической генерации URL.
+                    </div>
+                </div>
+                
+                <div class="viewsets-comparison">
+                    <h3>Сравнение ViewSets и Generic Views</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Аспект</th>
+                                <th>Generic Views</th>
+                                <th>ViewSets</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>URL конфигурация</strong></td>
+                                <td>Ручное определение каждого endpoint</td>
+                                <td>Автоматическая генерация роутером</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Количество классов</strong></td>
+                                <td>Один класс на операцию (или комбинацию)</td>
+                                <td>Один класс на ресурс (все операции)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Гибкость</strong></td>
+                                <td>Высокая (полный контроль над URL)</td>
+                                <td>Умеренная (стандартные паттерны)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Повторение кода</strong></td>
+                                <td>Может быть повторение</td>
+                                <td>Минимум повторения</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Лучше для</strong></td>
+                                <td>Кастомных endpoints, сложной логики</td>
+                                <td>Стандартных CRUD, больших API</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="viewsets-examples">
+                    <h3>Примеры ViewSets</h3>
+                    
+                    <div class="example-card">
+                        <h4>Пример 1: Стандартный ModelViewSet</h4>
+                        <pre><code class="language-python">from rest_framework import viewsets, filters
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .models import Product
+from .serializers import ProductSerializer, ProductDetailSerializer
+from .permissions import IsAdminOrReadOnly
+
+class ProductViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet для товаров.
+    Автоматически предоставляет:
+    - list, create, retrieve, update, partial_update, destroy
+    """
+    queryset = Product.objects.all()
+    permission_classes = [IsAdminOrReadOnly]
+    
+    # Фильтрация и поиск
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['category', 'brand', 'is_available']
+    search_fields = ['name', 'description', 'sku']
+    ordering_fields = ['price', 'created_at', 'rating']
+    ordering = ['-created_at']
+    
+    def get_serializer_class(self):
+        """Разные сериализаторы для разных действий"""
+        if self.action == 'retrieve':
+            return ProductDetailSerializer
+        return ProductSerializer
+    
+    def get_queryset(self):
+        """Фильтрация queryset в зависимости от пользователя"""
+        queryset = super().get_queryset()
+        
+        # Для неавторизованных - только доступные товары
+        if not self.request.user.is_authenticated:
+            queryset = queryset.filter(is_available=True, is_approved=True)
+        # Для обычных пользователей - скрываем неактивные
+        elif not self.request.user.is_staff:
+            queryset = queryset.filter(
+                Q(is_available=True) | Q(seller=self.request.user)
+            )
+        
+        return queryset
+    
+    def perform_create(self, serializer):
+        """Автоматическая установка продавца"""
+        serializer.save(seller=self.request.user)
+    
+    @action(detail=True, methods=['post'])
+    def toggle_availability(self, request, pk=None):
+        """Кастомное действие: переключение доступности"""
+        product = self.get_object()
+        product.is_available = not product.is_available
+        product.save()
+        
+        return Response({
+            'id': product.id,
+            'name': product.name,
+            'is_available': product.is_available
+        })
+    
+    @action(detail=False, methods=['get'])
+    def featured(self, request):
+        """Кастомное действие: избранные товары"""
+        featured_products = self.get_queryset().filter(
+            is_featured=True,
+            is_available=True
+        )[:10]
+        
+        serializer = self.get_serializer(featured_products, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'], url_path='category/(?P&lt;category_id&gt;\d+)')
+    def by_category(self, request, category_id=None):
+        """Товары по категории"""
+        products = self.get_queryset().filter(category_id=category_id)
+        
+        page = self.paginate_queryset(products)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        
+        serializer = self.get_serializer(products, many=True)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 2: ReadOnlyModelViewSet</h4>
+                        <pre><code class="language-python">from rest_framework import viewsets
+from rest_framework.decorators import action
+from django.db.models import Count, Avg
+from .models import Product, Review
+from .serializers import ProductSerializer, ReviewSerializer
+
+class PublicProductViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Публичный ViewSet для товаров (только чтение)
+    """
+    queryset = Product.objects.filter(
+        is_available=True,
+        is_approved=True
+    ).select_related('category', 'brand')
+    serializer_class = ProductSerializer
+    
+    @action(detail=True, methods=['get'])
+    def reviews(self, request, pk=None):
+        """Отзывы на товар"""
+        product = self.get_object()
+        reviews = Review.objects.filter(
+            product=product,
+            is_approved=True
+        ).select_related('user')
+        
+        page = self.paginate_queryset(reviews)
+        if page is not None:
+            serializer = ReviewSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        
+        serializer = ReviewSerializer(reviews, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['get'])
+    def stats(self, request, pk=None):
+        """Статистика товара"""
+        product = self.get_object()
+        
+        stats = {
+            'total_reviews': Review.objects.filter(product=product).count(),
+            'average_rating': Review.objects.filter(
+                product=product
+            ).aggregate(avg=Avg('rating'))['avg'] or 0,
+            'total_sold': product.total_sold,
+            'in_stock': product.stock_quantity,
+        }
+        
+        return Response(stats)
+    
+    @action(detail=False, methods=['get'])
+    def top_rated(self, request):
+        """Топ товаров по рейтингу"""
+        top_products = self.get_queryset().annotate(
+            avg_rating=Avg('reviews__rating')
+        ).filter(
+            avg_rating__gte=4.0
+        ).order_by('-avg_rating')[:10]
+        
+        serializer = self.get_serializer(top_products, many=True)
+        return Response(serializer.data)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 3: Кастомный ViewSet с GenericViewSet и Mixins</h4>
+                        <pre><code class="language-python">from rest_framework import viewsets, mixins
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+from .models import Cart, CartItem, Product
+from .serializers import CartSerializer, CartItemSerializer
+
+class CartViewSet(mixins.RetrieveModelMixin,
+                  mixins.UpdateModelMixin,
+                  mixins.DestroyModelMixin,
+                  viewsets.GenericViewSet):
+    """
+    ViewSet для корзины покупок.
+    Поддерживает только retrieve, update, destroy.
+    Создание происходит автоматически при добавлении первого товара.
+    """
+    serializer_class = CartSerializer
+    
+    def get_queryset(self):
+        return Cart.objects.filter(user=self.request.user)
+    
+    def get_object(self):
+        """Получение или создание корзины"""
+        cart, created = Cart.objects.get_or_create(user=self.request.user)
+        return cart
+    
+    @action(detail=True, methods=['get', 'post', 'delete'])
+    def items(self, request, pk=None):
+        """Управление товарами в корзине"""
+        cart = self.get_object()
+        
+        if request.method == 'GET':
+            # Получение товаров в корзине
+            items = cart.items.all().select_related('product')
+            serializer = CartItemSerializer(items, many=True)
+            return Response(serializer.data)
+        
+        elif request.method == 'POST':
+            # Добавление товара в корзину
+            product_id = request.data.get('product_id')
+            quantity = request.data.get('quantity', 1)
+            
+            product = get_object_or_404(Product, id=product_id, is_available=True)
+            
+            # Проверка наличия на складе
+            if product.stock_quantity < quantity:
+                return Response(
+                    {'error': 'Недостаточно товара на складе'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Добавление или обновление товара в корзине
+            cart_item, created = CartItem.objects.get_or_create(
+                cart=cart,
+                product=product,
+                defaults={'quantity': quantity}
+            )
+            
+            if not created:
+                cart_item.quantity += quantity
+                cart_item.save()
+            
+            serializer = CartItemSerializer(cart_item)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        
+        elif request.method == 'DELETE':
+            # Очистка корзины
+            cart.items.all().delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+    
+    @action(detail=True, methods=['post'])
+    def checkout(self, request, pk=None):
+        """Оформление заказа из корзины"""
+        cart = self.get_object()
+        
+        if cart.items.count() == 0:
+            return Response(
+                {'error': 'Корзина пуста'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Создание заказа из корзины
+        order = cart.create_order()
+        
+        # Очистка корзины
+        cart.items.all().delete()
+        
+        return Response({
+            'order_id': order.id,
+            'status': 'Заказ успешно создан',
+            'total': order.total_amount
+        }, status=status.HTTP_201_CREATED)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Кастомные Views -->
+            <section id="custom" class="content-section">
+                <h2 class="section-heading">🔧 Создание кастомных представлений</h2>
+                
+                <div class="custom-views-intro">
+                    <h3>Когда создавать кастомные представления?</h3>
+                    <p>Хотя DRF предоставляет богатый набор готовых представлений, иногда необходимо создавать полностью кастомные решения для специфических требований бизнес-логики.</p>
+                    
+                    <div class="reasons-grid">
+                        <div class="reason-card">
+                            <h4>🚀 Сложная бизнес-логика</h4>
+                            <p>Когда операции требуют множества проверок и вычислений</p>
+                        </div>
+                        <div class="reason-card">
+                            <h4>🔗 Интеграция с внешними API</h4>
+                            <p>Когда нужно взаимодействовать с другими сервисами</p>
+                        </div>
+                        <div class="reason-card">
+                            <h4>📊 Специфичная обработка данных</h4>
+                            <p>Когда стандартные сериализаторы не подходят</p>
+                        </div>
+                        <div class="reason-card">
+                            <h4>⚡ Оптимизация производительности</h4>
+                            <p>Когда нужен полный контроль над запросами к БД</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="custom-views-examples">
+                    <h3>Примеры кастомных представлений</h3>
+                    
+                    <div class="example-card">
+                        <h4>Пример 1: API для массовых операций</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.db import transaction
+from .models import Product, InventoryUpdate
+from .serializers import BulkUpdateSerializer
+
+class BulkProductUpdateView(APIView):
+    """
+    Массовое обновление товаров
+    """
+    permission_classes = [IsAdminUser]
+    
+    def post(self, request):
+        """Массовое обновление цен и запасов"""
+        serializer = BulkUpdateSerializer(data=request.data)
+        
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        updates = serializer.validated_data['updates']
+        results = {
+            'successful': 0,
+            'failed': 0,
+            'errors': []
+        }
+        
+        with transaction.atomic():
+            # Создание записи об обновлении
+            inventory_update = InventoryUpdate.objects.create(
+                user=request.user,
+                total_items=len(updates)
+            )
+            
+            for update_data in updates:
+                try:
+                    product = Product.objects.get(
+                        id=update_data['product_id']
+                    )
+                    
+                    # Обновление цены если указана
+                    if 'price' in update_data:
+                        product.price = update_data['price']
+                    
+                    # Обновление запасов если указано
+                    if 'stock' in update_data:
+                        old_stock = product.stock_quantity
+                        product.stock_quantity = update_data['stock']
+                        
+                        # Логирование изменения запасов
+                        if old_stock != product.stock_quantity:
+                            product.stock_changes.create(
+                                user=request.user,
+                                old_quantity=old_stock,
+                                new_quantity=product.stock_quantity,
+                                reason='bulk_update',
+                                update=inventory_update
+                            )
+                    
+                    product.save()
+                    results['successful'] += 1
+                    
+                except Product.DoesNotExist:
+                    results['failed'] += 1
+                    results['errors'].append({
+                        'product_id': update_data['product_id'],
+                        'error': 'Товар не найден'
+                    })
+                except Exception as e:
+                    results['failed'] += 1
+                    results['errors'].append({
+                        'product_id': update_data.get('product_id'),
+                        'error': str(e)
+                    })
+        
+        # Обновление статистики обновления
+        inventory_update.successful_updates = results['successful']
+        inventory_update.failed_updates = results['failed']
+        inventory_update.save()
+        
+        return Response(results, status=status.HTTP_200_OK)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 2: API для отчетов и аналитики</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAdminUser
+from django.db.models import Count, Sum, Avg, F
+from django.utils import timezone
+from datetime import timedelta
+from .models import Order, Product, User
+
+class AnalyticsAPIView(APIView):
+    """
+    API для аналитики и отчетов
+    """
+    permission_classes = [IsAdminUser]
+    
+    def get(self, request):
+        """Получение различных отчетов"""
+        report_type = request.query_params.get('type', 'overview')
+        
+        if report_type == 'overview':
+            return self.get_overview_report()
+        elif report_type == 'sales':
+            return self.get_sales_report(request)
+        elif report_type == 'users':
+            return self.get_users_report()
+        elif report_type == 'products':
+            return self.get_products_report()
+        else:
+            return Response(
+                {'error': 'Неверный тип отчета'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+    def get_overview_report(self):
+        """Общий отчет"""
+        today = timezone.now().date()
+        week_ago = today - timedelta(days=7)
+        month_ago = today - timedelta(days=30)
+        
+        # Статистика заказов
+        total_orders = Order.objects.count()
+        today_orders = Order.objects.filter(created_at__date=today).count()
+        week_orders = Order.objects.filter(created_at__date__gte=week_ago).count()
+        
+        # Финансовая статистика
+        revenue_today = Order.objects.filter(
+            created_at__date=today,
+            status='completed'
+        ).aggregate(total=Sum('total_amount'))['total'] or 0
+        
+        revenue_month = Order.objects.filter(
+            created_at__date__gte=month_ago,
+            status='completed'
+        ).aggregate(total=Sum('total_amount'))['total'] or 0
+        
+        # Статистика пользователей
+        total_users = User.objects.count()
+        new_users_today = User.objects.filter(
+            date_joined__date=today
+        ).count()
+        
+        # Статистика товаров
+        total_products = Product.objects.count()
+        low_stock_products = Product.objects.filter(
+            stock_quantity__lt=10
+        ).count()
+        
+        report = {
+            'orders': {
+                'total': total_orders,
+                'today': today_orders,
+                'last_7_days': week_orders
+            },
+            'revenue': {
+                'today': float(revenue_today),
+                'last_30_days': float(revenue_month)
+            },
+            'users': {
+                'total': total_users,
+                'new_today': new_users_today
+            },
+            'products': {
+                'total': total_products,
+                'low_stock': low_stock_products
+            },
+            'timestamp': timezone.now().isoformat()
+        }
+        
+        return Response(report)
+    
+    def get_sales_report(self, request):
+        """Отчет по продажам"""
+        date_from = request.query_params.get('date_from')
+        date_to = request.query_params.get('date_to')
+        
+        # Фильтрация по дате
+        filters = {'status': 'completed'}
+        if date_from:
+            filters['created_at__date__gte'] = date_from
+        if date_to:
+            filters['created_at__date__lte'] = date_to
+        
+        # Данные по заказам
+        orders = Order.objects.filter(**filters)
+        
+        # Группировка по дням
+        daily_sales = orders.values('created_at__date').annotate(
+            total_orders=Count('id'),
+            total_revenue=Sum('total_amount'),
+            avg_order_value=Avg('total_amount')
+        ).order_by('created_at__date')
+        
+        # Топ товаров
+        from django.db.models import Count
+        top_products = Product.objects.filter(
+            order_items__order__status='completed'
+        ).annotate(
+            total_sold=Sum('order_items__quantity'),
+            total_revenue=Sum(F('order_items__quantity') * F('order_items__price'))
+        ).order_by('-total_sold')[:10]
+        
+        report = {
+            'summary': {
+                'total_orders': orders.count(),
+                'total_revenue': orders.aggregate(
+                    total=Sum('total_amount')
+                )['total'] or 0,
+                'avg_order_value': orders.aggregate(
+                    avg=Avg('total_amount')
+                )['avg'] or 0
+            },
+            'daily_sales': list(daily_sales),
+            'top_products': [
+                {
+                    'id': p.id,
+                    'name': p.name,
+                    'total_sold': p.total_sold or 0,
+                    'total_revenue': float(p.total_revenue or 0)
+                }
+                for p in top_products
+            ]
+        }
+        
+        return Response(report)
+    
+    def get_users_report(self):
+        """Отчет по пользователям"""
+        # Активность пользователей
+        active_users = User.objects.filter(
+            last_login__gte=timezone.now() - timedelta(days=30)
+        ).count()
+        
+        # Новые пользователи по дням
+        new_users_by_day = User.objects.values(
+            'date_joined__date'
+        ).annotate(
+            count=Count('id')
+        ).order_by('-date_joined__date')[:30]
+        
+        # Пользователи по странам
+        users_by_country = User.objects.values(
+            'profile__country'
+        ).annotate(
+            count=Count('id')
+        ).order_by('-count')
+        
+        report = {
+            'total_users': User.objects.count(),
+            'active_users_last_30_days': active_users,
+            'new_users_by_day': list(new_users_by_day),
+            'users_by_country': list(users_by_country)
+        }
+        
+        return Response(report)
+    
+    def get_products_report(self):
+        """Отчет по товарам"""
+        # Товары по категориям
+        products_by_category = Product.objects.values(
+            'category__name'
+        ).annotate(
+            count=Count('id'),
+            avg_price=Avg('price'),
+            total_stock=Sum('stock_quantity')
+        ).order_by('-count')
+        
+        # Товары с низким запасом
+        low_stock = Product.objects.filter(
+            stock_quantity__lt=10
+        ).values(
+            'id', 'name', 'sku', 'stock_quantity', 'price'
+        ).order_by('stock_quantity')[:20]
+        
+        # Самые просматриваемые товары
+        most_viewed = Product.objects.order_by('-views')[:10].values(
+            'id', 'name', 'views'
+        )
+        
+        report = {
+            'total_products': Product.objects.count(),
+            'products_by_category': list(products_by_category),
+            'low_stock_products': list(low_stock),
+            'most_viewed_products': list(most_viewed)
+        }
+        
+        return Response(report)</code></pre>
+                    </div>
+                    
+                    <div class="example-card">
+                        <h4>Пример 3: API для интеграции с внешними сервисами</h4>
+                        <pre><code class="language-python">from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+import requests
+import json
+from django.conf import settings
+from django.core.cache import cache
+from .models import ShippingRate, Order
+
+class ShippingAPIView(APIView):
+    """
+    API для расчета стоимости доставки
+    Интеграция с внешними службами доставки
+    """
+    
+    def post(self, request):
+        """Расчет стоимости доставки"""
+        serializer = ShippingCalculatorSerializer(data=request.data)
+        
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        data = serializer.validated_data
+        
+        # Проверка кэша
+        cache_key = f"shipping_{data['from_zip']}_{data['to_zip']}_{data['weight']}"
+        cached_result = cache.get(cache_key)
+        
+        if cached_result:
+            return Response(cached_result)
+        
+        # Расчет через разные службы доставки
+        results = {
+            'options': [],
+            'cheapest': None,
+            'fastest': None
+        }
+        
+        # 1. Внутренние тарифы
+        internal_rates = self.calculate_internal_rate(data)
+        if internal_rates:
+            results['options'].extend(internal_rates)
+        
+        # 2. Внешний сервис 1 (например, UPS)
+        ups_rate = self.calculate_ups_rate(data)
+        if ups_rate:
+            results['options'].append(ups_rate)
+        
+        # 3. Внешний сервис 2 (например, FedEx)
+        fedex_rate = self.calculate_fedex_rate(data)
+        if fedex_rate:
+            results['options'].append(fedex_rate)
+        
+        # Определение самого дешевого и быстрого
+        if results['options']:
+            results['cheapest'] = min(
+                results['options'],
+                key=lambda x: x['cost']
+            )
+            results['fastest'] = min(
+                results['options'],
+                key=lambda x: x['estimated_days']
+            )
+        
+        # Кэширование на 1 час
+        cache.set(cache_key, results, 3600)
+        
+        return Response(results)
+    
+    def calculate_internal_rate(self, data):
+        """Расчет по внутренним тарифам"""
+        try:
+            rate = ShippingRate.objects.get(
+                from_zip_start__lte=data['from_zip'],
+                from_zip_end__gte=data['from_zip'],
+                to_zip_start__lte=data['to_zip'],
+                to_zip_end__gte=data['to_zip'],
+                weight_min__lte=data['weight'],
+                weight_max__gte=data['weight']
+            )
+            
+            cost = rate.base_price + (data['weight'] - rate.weight_min) * rate.price_per_kg
+            
+            return [{
+                'carrier': 'Internal',
+                'service': rate.service_name,
+                'cost': float(cost),
+                'estimated_days': rate.estimated_days,
+                'carrier_logo': '/static/logos/internal.png'
+            }]
+        
+        except ShippingRate.DoesNotExist:
+            return []
+    
+    def calculate_ups_rate(self, data):
+        """Расчет через UPS API"""
+        try:
+            # Подготовка данных для UPS API
+            ups_data = {
+                'from': {
+                    'zip': data['from_zip'],
+                    'country': data['from_country']
+                },
+                'to': {
+                    'zip': data['to_zip'],
+                    'country': data['to_country']
+                },
+                'weight': data['weight'],
+                'dimensions': data.get('dimensions', {}),
+                'service_type': 'standard'
+            }
+            
+            # Запрос к UPS API
+            response = requests.post(
+                settings.UPS_API_URL,
+                json=ups_data,
+                headers={
+                    'Authorization': f'Bearer {settings.UPS_API_KEY}',
+                    'Content-Type': 'application/json'
+                },
+                timeout=5
+            )
+            
+            if response.status_code == 200:
+                ups_result = response.json()
+                
+                return {
+                    'carrier': 'UPS',
+                    'service': ups_result.get('service', 'Standard'),
+                    'cost': float(ups_result.get('cost', 0)),
+                    'estimated_days': ups_result.get('estimated_days', 3),
+                    'carrier_logo': '/static/logos/ups.png',
+                    'tracking_available': True
+                }
+        
+        except (requests.RequestException, KeyError, ValueError) as e:
+            # Логирование ошибки
+            import logging
+            logging.error(f"UPS API error: {str(e)}")
+        
+        return None
+    
+    def calculate_fedex_rate(self, data):
+        """Расчет через FedEx API"""
+        try:
+            # Аналогично UPS, но для FedEx
+            fedex_data = {
+                'origin': {
+                    'postalCode': data['from_zip'],
+                    'countryCode': data['from_country']
+                },
+                'destination': {
+                    'postalCode': data['to_zip'],
+                    'countryCode': data['to_country']
+                },
+                'requestedShipment': {
+                    'weight': {
+                        'units': 'KG',
+                        'value': data['weight']
+                    }
+                }
+            }
+            
+            response = requests.post(
+                settings.FEDEX_API_URL,
+                json=fedex_data,
+                headers={
+                    'Authorization': f'Bearer {settings.FEDEX_API_KEY}',
+                    'Content-Type': 'application/json'
+                },
+                timeout=5
+            )
+            
+            if response.status_code == 200:
+                fedex_result = response.json()
+                
+                # Обработка ответа FedEx
+                rates = fedex_result.get('output', {}).get('rateReplyDetails', [])
+                if rates:
+                    rate = rates[0]  # Берем первый вариант
+                    
+                    return {
+                        'carrier': 'FedEx',
+                        'service': rate.get('serviceType', 'STANDARD'),
+                        'cost': float(rate.get('ratedShipmentDetails', [{}])[0]
+                                     .get('totalNetCharge', {}).get('amount', 0)),
+                        'estimated_days': rate.get('commit', {}).get('days', 3),
+                        'carrier_logo': '/static/logos/fedex.png',
+                        'tracking_available': True
+                    }
+        
+        except (requests.RequestException, KeyError, ValueError) as e:
+            import logging
+            logging.error(f"FedEx API error: {str(e)}")
+        
+        return None</code></pre>
+                    </div>
+                </div>
+                
+                <div class="best-practices">
+                    <h3>Лучшие практики создания кастомных представлений</h3>
+                    
+                    <div class="practices-grid">
+                        <div class="practice-card">
+                            <h4>✅ Разделение ответственности</h4>
+                            <p>Каждый метод должен делать одну вещь. Разделяйте сложную логику на вспомогательные методы.</p>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <h4>✅ Обработка ошибок</h4>
+                            <p>Всегда обрабатывайте исключения и возвращайте понятные сообщения об ошибках.</p>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <h4>✅ Документация</h4>
+                            <p>Добавляйте docstrings с описанием endpoint, параметров и ответов.</p>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <h4>✅ Оптимизация запросов</h4>
+                            <p>Используйте <code>select_related</code>, <code>prefetch_related</code> и индексы для оптимизации.</p>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <h4>✅ Кэширование</h4>
+                            <p>Кэшируйте результаты тяжелых вычислений и внешних API запросов.</p>
+                        </div>
+                        
+                        <div class="practice-card">
+                            <h4>✅ Тестирование</h4>
+                            <p>Пишите тесты для всех сценариев использования кастомных представлений.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic5-1-theory.html" class="nav-button prev">← Введение в REST</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic5-3-theory.html" class="nav-button next">Аутентификация в REST →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Представления на основе классов.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

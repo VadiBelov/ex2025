@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Связи между моделями | Django ORM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#one-to-many" class="nav-link">Один-ко-многим</a>
+                    <a href="#many-to-many" class="nav-link">Многие-ко-многим</a>
+                    <a href="#one-to-one" class="nav-link">Один-к-одному</a>
+                    <a href="#parameters" class="nav-link">Параметры</a>
+                    <a href="#examples" class="nav-link">Примеры</a>
+                    <a href="#queries" class="nav-link">Запросы</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic2-1-theory.html">Раздел 2: Модели Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Связи между моделями</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Связи между моделями</h1>
+            <p class="theory-subtitle">Изучаем ForeignKey, ManyToManyField и OneToOneField в Django ORM</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в связи моделей</h2>
+                <div class="content-box">
+                    <p>Связи между моделями в Django позволяют устанавливать отношения между данными в базе данных. Django поддерживает три основных типа связей, которые соответствуют реляционным связям в SQL:</p>
+                    
+                    <div class="relations-overview">
+                        <div class="relation-card">
+                            <div class="relation-icon">1 → ∞</div>
+                            <h3>Один-ко-многим</h3>
+                            <p>ForeignKey</p>
+                            <p>Один объект связан со многими другими</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-icon">∞ ↔ ∞</div>
+                            <h3>Многие-ко-многим</h3>
+                            <p>ManyToManyField</p>
+                            <p>Многие объекты связаны со многими другими</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-icon">1 ↔ 1</div>
+                            <h3>Один-к-одному</h3>
+                            <p>OneToOneField</p>
+                            <p>Один объект связан ровно с одним другим</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>📌 Важно:</strong> Связи в Django автоматически создают соответствующие SQL-ограничения и индексы в базе данных при применении миграций.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Один-ко-многим (ForeignKey) -->
+            <section id="one-to-many" class="content-section">
+                <h2 class="section-heading">🔗 Один-ко-многим (ForeignKey)</h2>
+                
+                <div class="definition-box">
+                    <h3>Что такое ForeignKey?</h3>
+                    <p><strong>ForeignKey</strong> устанавливает связь "один-ко-многим" - один объект основной модели может быть связан с множеством объектов связанной модели.</p>
+                    
+                    <div class="diagram-box">
+                        <h4>Пример: Автор и Статьи</h4>
+                        <div class="diagram">
+                            <div class="diagram-item">
+                                <div class="diagram-box">Автор (Author)</div>
+                                <div class="diagram-arrow">↓ имеет</div>
+                                <div class="diagram-box multiple">
+                                    <div>Статья 1</div>
+                                    <div>Статья 2</div>
+                                    <div>Статья 3</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4>Синтаксис ForeignKey</h4>
+                    <pre><code class="language-python">class Article(models.Model):
+    # ForeignKey создаёт связь с моделью Author
+    author = models.ForeignKey(
+        'Author',           # Целевая модель
+        on_delete=models.CASCADE,  # Обязательный параметр
+        related_name='articles',   # Обратное имя для запросов
+        verbose_name='Автор'
+    )
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    
+    def __str__(self):
+        return self.title
+
+class Author(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    
+    def __str__(self):
+        return self.name</code></pre>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Практическое использование</h3>
+                    <pre><code class="language-python"># Создание объектов
+author = Author.objects.create(name="Иван Иванов", email="ivan@example.com")
+
+# Создание статьи с привязкой к автору
+article = Article.objects.create(
+    title="Моя первая статья",
+    content="Текст статьи...",
+    author=author  # Связываем с автором
+)
+
+# Обратный доступ: все статьи автора
+authors_articles = author.articles.all()  # Используем related_name
+print(f"Автор {author.name} написал {authors_articles.count()} статей")</code></pre>
+                </div>
+            </section>
+
+            <!-- Многие-ко-многим (ManyToManyField) -->
+            <section id="many-to-many" class="content-section">
+                <h2 class="section-heading">🔗 Многие-ко-многим (ManyToManyField)</h2>
+                
+                <div class="definition-box">
+                    <h3>Что такое ManyToManyField?</h3>
+                    <p><strong>ManyToManyField</strong> устанавливает связь "многие-ко-многим" - объекты одной модели могут быть связаны с множеством объектов другой модели и наоборот.</p>
+                    
+                    <div class="diagram-box">
+                        <h4>Пример: Статьи и Теги</h4>
+                        <div class="diagram">
+                            <div class="diagram-item">
+                                <div class="diagram-box multiple">
+                                    <div>Статья 1</div>
+                                    <div>Статья 2</div>
+                                    <div>Статья 3</div>
+                                </div>
+                                <div class="diagram-arrow">↔ связаны с</div>
+                                <div class="diagram-box multiple">
+                                    <div>Тег "Python"</div>
+                                    <div>Тег "Django"</div>
+                                    <div>Тег "Web"</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4>Синтаксис ManyToManyField</h4>
+                    <pre><code class="language-python">class Article(models.Model):
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    
+    # ManyToManyField создаёт связь с моделью Tag
+    tags = models.ManyToManyField(
+        'Tag',
+        related_name='articles',
+        blank=True,
+        verbose_name='Теги'
+    )
+    
+    def __str__(self):
+        return self.title
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(unique=True)
+    
+    def __str__(self):
+        return self.name</code></pre>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Работа со связью многие-ко-многим</h3>
+                    <pre><code class="language-python"># Создание тегов
+python_tag = Tag.objects.create(name="Python", slug="python")
+django_tag = Tag.objects.create(name="Django", slug="django")
+web_tag = Tag.objects.create(name="Web Development", slug="web")
+
+# Создание статьи
+article = Article.objects.create(
+    title="Изучение Django ORM",
+    content="Django ORM предоставляет мощные инструменты..."
+)
+
+# Добавление тегов к статье
+article.tags.add(python_tag, django_tag, web_tag)
+
+# Получение всех тегов статьи
+article_tags = article.tags.all()
+print(f"Статья '{article.title}' имеет теги: {[tag.name for tag in article_tags]}")
+
+# Получение всех статей с определённым тегом
+python_articles = python_tag.articles.all()  # Используем related_name
+print(f"Тег '{python_tag.name}' используется в {python_articles.count()} статьях")</code></pre>
+                </div>
+            </section>
+
+            <!-- Один-к-одному (OneToOneField) -->
+            <section id="one-to-one" class="content-section">
+                <h2 class="section-heading">🔗 Один-к-одному (OneToOneField)</h2>
+                
+                <div class="definition-box">
+                    <h3>Что такое OneToOneField?</h3>
+                    <p><strong>OneToOneField</strong> устанавливает связь "один-к-одному" - каждый объект одной модели связан ровно с одним объектом другой модели.</p>
+                    
+                    <div class="diagram-box">
+                        <h4>Пример: Пользователь и Профиль</h4>
+                        <div class="diagram">
+                            <div class="diagram-item">
+                                <div class="diagram-box">Пользователь 1</div>
+                                <div class="diagram-arrow">←→ имеет</div>
+                                <div class="diagram-box">Профиль 1</div>
+                            </div>
+                            <div class="diagram-item">
+                                <div class="diagram-box">Пользователь 2</div>
+                                <div class="diagram-arrow">←→ имеет</div>
+                                <div class="diagram-box">Профиль 2</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h4>Синтаксис OneToOneField</h4>
+                    <pre><code class="language-python">from django.contrib.auth.models import User
+
+class UserProfile(models.Model):
+    # OneToOneField создаёт уникальную связь с моделью User
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,  # При удалении пользователя удаляется профиль
+        related_name='profile',    # Обратное имя
+        verbose_name='Пользователь'
+    )
+    
+    # Дополнительные поля профиля
+    bio = models.TextField(blank=True, verbose_name='Биография')
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name='Аватар')
+    phone = models.CharField(max_length=20, blank=True, verbose_name='Телефон')
+    birth_date = models.DateField(null=True, blank=True, verbose_name='Дата рождения')
+    
+    def __str__(self):
+        return f"Профиль {self.user.username}"</code></pre>
+                </div>
+                
+                <div class="example-box">
+                    <h3>Использование OneToOneField</h3>
+                    <pre><code class="language-python">from django.contrib.auth.models import User
+
+# Создание пользователя
+user = User.objects.create_user(
+    username='ivan',
+    email='ivan@example.com',
+    password='securepassword123'
+)
+
+# Создание профиля для пользователя
+profile = UserProfile.objects.create(
+    user=user,
+    bio='Разработчик Django',
+    phone='+7 (123) 456-78-90'
+)
+
+# Доступ к профилю через пользователя
+user_profile = user.profile  # Используем related_name
+print(f"Профиль пользователя {user.username}: {user_profile.bio}")
+
+# Доступ к пользователю через профиль
+profile_user = profile.user
+print(f"Профиль принадлежит пользователю: {profile_user.username}")</code></pre>
+                </div>
+            </section>
+
+            <!-- Параметр on_delete -->
+            <section id="parameters" class="content-section">
+                <h2 class="section-heading">⚙️ Параметр on_delete</h2>
+                
+                <p>Параметр <code>on_delete</code> обязателен для ForeignKey и OneToOneField. Он определяет поведение при удалении связанного объекта.</p>
+                
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Значение</th>
+                                <th>Описание</th>
+                                <th>Пример использования</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>CASCADE</code></td>
+                                <td>Удалить связанные объекты</td>
+                                <td>При удалении автора удаляются все его статьи</td>
+                            </tr>
+                            <tr>
+                                <td><code>PROTECT</code></td>
+                                <td>Запретить удаление, если есть связанные объекты</td>
+                                <td>Нельзя удалить категорию, если в ней есть статьи</td>
+                            </tr>
+                            <tr>
+                                <td><code>SET_NULL</code></td>
+                                <td>Установить NULL (требует null=True)</td>
+                                <td>При удалении автора поле author становится NULL</td>
+                            </tr>
+                            <tr>
+                                <td><code>SET_DEFAULT</code></td>
+                                <td>Установить значение по умолчанию</td>
+                                <td>При удалении автора назначается автор по умолчанию</td>
+                            </tr>
+                            <tr>
+                                <td><code>SET()</code></td>
+                                <td>Установить указанное значение</td>
+                                <td>Установить конкретное значение при удалении</td>
+                            </tr>
+                            <tr>
+                                <td><code>DO_NOTHING</code></td>
+                                <td>Ничего не делать (не рекомендуется)</td>
+                                <td>Оставить внешний ключ как есть</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h3>Примеры использования разных вариантов</h3>
+                <pre><code class="language-python"># Пример 1: CASCADE - удаление связанных объектов
+class Article(models.Model):
+    author = models.ForeignKey('Author', on_delete=models.CASCADE)
+    # При удалении автора статья тоже удаляется
+
+# Пример 2: SET_NULL - установка NULL
+class Comment(models.Model):
+    article = models.ForeignKey('Article', on_delete=models.SET_NULL, null=True)
+    # При удалении статьи комментарий остаётся, но article становится NULL
+
+# Пример 3: PROTECT - защита от удаления
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+
+class Product(models.Model):
+    category = models.ForeignKey('Category', on_delete=models.PROTECT)
+    # Нельзя удалить категорию, если есть продукты в этой категории</code></pre>
+            </section>
+
+            <!-- Комплексный пример -->
+            <section id="examples" class="content-section">
+                <h2 class="section-heading">📝 Комплексный пример: Блог</h2>
+                
+                <div class="code-example">
+                    <h4>Полная модель блога со всеми типами связей</h4>
+                    <pre><code class="language-python">from django.db import models
+from django.contrib.auth.models import User
+
+class Category(models.Model):
+    """Категория статей (ForeignKey)"""
+    name = models.CharField(max_length=100, verbose_name='Название')
+    slug = models.SlugField(unique=True, verbose_name='URL')
+    description = models.TextField(blank=True, verbose_name='Описание')
+    
+    def __str__(self):
+        return self.name
+    
+    class Meta:
+        verbose_name = 'Категория'
+        verbose_name_plural = 'Категории'
+
+class Tag(models.Model):
+    """Теги статей (ManyToManyField)"""
+    name = models.CharField(max_length=50, unique=True, verbose_name='Название')
+    slug = models.SlugField(unique=True, verbose_name='URL')
+    
+    def __str__(self):
+        return self.name
+    
+    class Meta:
+        verbose_name = 'Тег'
+        verbose_name_plural = 'Теги'
+
+class AuthorProfile(models.Model):
+    """Расширенный профиль автора (OneToOneField)"""
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='author_profile',
+        verbose_name='Пользователь'
+    )
+    bio = models.TextField(verbose_name='Биография')
+    website = models.URLField(blank=True, verbose_name='Веб-сайт')
+    avatar = models.ImageField(upload_to='authors/', blank=True, null=True, verbose_name='Аватар')
+    
+    def __str__(self):
+        return f"Профиль {self.user.username}"
+    
+    class Meta:
+        verbose_name = 'Профиль автора'
+        verbose_name_plural = 'Профили авторов'
+
+class Article(models.Model):
+    """Статья блога (использует все типы связей)"""
+    # ForeignKey - связь с автором
+    author = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,  # При удалении автора статьи остаются
+        null=True,
+        related_name='articles',
+        verbose_name='Автор'
+    )
+    
+    # ForeignKey - связь с категорией
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,  # Нельзя удалить категорию, если есть статьи
+        related_name='articles',
+        verbose_name='Категория'
+    )
+    
+    # ManyToManyField - связь с тегами
+    tags = models.ManyToManyField(
+        Tag,
+        related_name='articles',
+        blank=True,
+        verbose_name='Теги'
+    )
+    
+    # Поля статьи
+    title = models.CharField(max_length=200, verbose_name='Заголовок')
+    slug = models.SlugField(max_length=200, unique=True, verbose_name='URL')
+    content = models.TextField(verbose_name='Содержание')
+    excerpt = models.TextField(max_length=300, blank=True, verbose_name='Краткое описание')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
+    published_at = models.DateTimeField(null=True, blank=True, verbose_name='Дата публикации')
+    is_published = models.BooleanField(default=False, verbose_name='Опубликовано')
+    
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        verbose_name = 'Статья'
+        verbose_name_plural = 'Статьи'
+        ordering = ['-created_at']
+
+class Comment(models.Model):
+    """Комментарии к статьям (ForeignKey к статье и к пользователю)"""
+    article = models.ForeignKey(
+        Article,
+        on_delete=models.CASCADE,  # При удалении статьи удаляются комментарии
+        related_name='comments',
+        verbose_name='Статья'
+    )
+    
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Пользователь'
+    )
+    
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='replies',
+        verbose_name='Родительский комментарий'
+    )
+    
+    content = models.TextField(verbose_name='Текст комментария')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    is_active = models.BooleanField(default=True, verbose_name='Активен')
+    
+    def __str__(self):
+        return f"Комментарий от {self.user.username} к статье '{self.article.title}'"
+    
+    class Meta:
+        verbose_name = 'Комментарий'
+        verbose_name_plural = 'Комментарии'
+        ordering = ['created_at']</code></pre>
+                </div>
+            </section>
+
+            <!-- Работа со связями в запросах -->
+            <section id="queries" class="content-section">
+                <h2 class="section-heading">🔍 Работа со связями в запросах</h2>
+                
+                <div class="query-examples">
+                    <div class="query-box">
+                        <h4>1. Получение связанных объектов (ForeignKey)</h4>
+                        <pre><code class="language-python"># Получить автора статьи
+article = Article.objects.get(id=1)
+author = article.author
+print(f"Автор статьи: {author.username}")
+
+# Получить все статьи автора (используя related_name)
+author = User.objects.get(username='ivan')
+articles = author.articles.all()  # 'articles' - related_name из модели Article</code></pre>
+                    </div>
+                    
+                    <div class="query-box">
+                        <h4>2. Работа с ManyToManyField</h4>
+                        <pre><code class="language-python"># Добавление тегов
+article = Article.objects.get(id=1)
+python_tag = Tag.objects.get(name='Python')
+django_tag = Tag.objects.get(name='Django')
+
+article.tags.add(python_tag, django_tag)
+
+# Удаление тегов
+article.tags.remove(django_tag)
+
+# Очистка всех тегов
+article.tags.clear()
+
+# Проверка наличия тега
+has_python = article.tags.filter(name='Python').exists()
+
+# Получение всех статей с определённым тегом
+python_articles = Article.objects.filter(tags__name='Python')</code></pre>
+                    </div>
+                    
+                    <div class="query-box">
+                        <h4>3. Запросы с использованием связей</h4>
+                        <pre><code class="language-python"># Все статьи определённого автора
+articles = Article.objects.filter(author__username='ivan')
+
+# Все статьи в определённой категории
+articles = Article.objects.filter(category__name='Программирование')
+
+# Все статьи с тегом Django, опубликованные в 2024 году
+articles = Article.objects.filter(
+    tags__name='Django',
+    created_at__year=2024,
+    is_published=True
+)
+
+# Количество статей по категориям
+from django.db.models import Count
+categories_with_count = Category.objects.annotate(
+    article_count=Count('articles')
+).order_by('-article_count')</code></pre>
+                    </div>
+                    
+                    <div class="query-box">
+                        <h4>4. Создание объектов со связями</h4>
+                        <pre><code class="language-python"># Способ 1: Создание через связь
+author = User.objects.get(username='ivan')
+article = Article.objects.create(
+    title='Новая статья',
+    content='Текст статьи...',
+    author=author,  # Указываем объект автора
+    category=Category.objects.get(name='Программирование')
+)
+
+# Способ 2: Создание через ID
+article = Article.objects.create(
+    title='Ещё одна статья',
+    content='Текст...',
+    author_id=author.id,  # Указываем ID автора
+    category_id=1  # Указываем ID категории
+)
+
+# Добавление тегов после создания
+python_tag = Tag.objects.get(name='Python')
+article.tags.add(python_tag)</code></pre>
+                    </div>
+                </div>
+                
+                <div class="info-box success">
+                    <strong>✅ Совет:</strong> Используйте <code>related_name</code> для удобного обратного доступа к связанным объектам. Это делает код более читаемым и понятным.
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic2-2-theory.html" class="nav-button prev">← Поля моделей и их типы</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic2-4-theory.html" class="nav-button next">Метаданные моделей →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Связи между моделями.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вопросы и задания - Раздел 2 | Django модели и ORM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#questions" class="nav-link">Вопросы</a>
+                    <a href="#exercises" class="nav-link">Упражнения</a>
+                    <a href="#example" class="nav-link">Пример решения</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Вопросы и задания к разделу 2</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Вопросы и задания</h1>
+            <p class="theory-subtitle">Раздел 2: Django модели и ORM</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Секция с вопросами -->
+            <section id="questions" class="content-section">
+                <h2 class="section-heading">📝 Контрольные вопросы</h2>
+                
+                <div class="questions-container">
+                    <!-- Вопрос 1 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">1</span>
+                            <h3 class="question-text">Что такое Django ORM и какие преимущества он предоставляет по сравнению с использованием чистого SQL?</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 2 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">2</span>
+                            <h3 class="question-text">Объясните разницу между тремя типами связей в Django: ForeignKey, ManyToManyField и OneToOneField.</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 3 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">3</span>
+                            <h3 class="question-text">Что такое миграции в Django и какой рабочий процесс их использования вы бы рекомендовали?</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 4 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">4</span>
+                            <h3 class="question-text">Что такое QuerySet в Django? Объясните концепцию "ленивого выполнения" (lazy evaluation).</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 5 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">5</span>
+                            <h3 class="question-text">Какие методы QuerySet вы знаете для фильтрации данных и в чём их различия?</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 6 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">6</span>
+                            <h3 class="question-text">Что такое параметр "on_delete" в связях моделей и какие значения он может принимать?</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 7 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">7</span>
+                            <h3 class="question-text">Объясните разницу между методами aggregate() и annotate() в Django ORM.</h3>
+                        </div>
+                    </div>
+
+                    <!-- Вопрос 8 -->
+                    <div class="question-item">
+                        <div class="question-header">
+                            <span class="question-number">8</span>
+                            <h3 class="question-text">Что такое "N+1 проблема" в запросах к базе данных и как её избежать в Django?</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция с упражнениями -->
+            <section id="exercises" class="content-section">
+                <h2 class="section-heading">💻 Упражнения для самостоятельной работы</h2>
+                
+                <div class="exercises-container">
+                    <!-- Упражнение 1 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Упражнение 1</span>
+                        </div>
+                        <div class="exercise-description">
+                            <p>Создайте модели для блога с использованием всех типов связей:</p>
+                            <ul>
+                                <li>Модель <strong>Article</strong> (статья) с полями: title, content, created_at, updated_at, is_published</li>
+                                <li>Модель <strong>Category</strong> (категория) с полями: name, slug</li>
+                                <li>Модель <strong>Tag</strong> (тег) с полями: name, slug</li>
+                                <li>Модель <strong>Comment</strong> (комментарий) с полями: article, author_name, content, created_at</li>
+                            </ul>
+                            <p>Настройте связи: статья → категория (ForeignKey), статья → теги (ManyToManyField), комментарий → статья (ForeignKey)</p>
+                        </div>
+                    </div>
+
+                    <!-- Упражнение 2 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Упражнение 2</span>
+                        </div>
+                        <div class="exercise-description">
+                            <p>Напишите миграции для созданных моделей и примените их:</p>
+                            <ul>
+                                <li>Создайте и примените начальные миграции</li>
+                                <li>Добавьте новое поле <strong>views</strong> (IntegerField) в модель Article</li>
+                                <li>Создайте и примените миграцию для добавления этого поля</li>
+                                <li>Проверьте статус миграций командой <code>showmigrations</code></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Упражнение 3 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Упражнение 3</span>
+                        </div>
+                        <div class="exercise-description">
+                            <p>Напишите QuerySet запросы для следующих задач:</p>
+                            <ul>
+                                <li>Получить все опубликованные статьи, отсортированные по дате создания (новые первыми)</li>
+                                <li>Найти статьи, содержащие в заголовке слово "Django" (без учёта регистра)</li>
+                                <li>Получить статьи определённой категории, созданные за последние 30 дней</li>
+                                <li>Посчитать количество комментариев для каждой статьи (использовать annotate)</li>
+                                <li>Получить топ-5 самых просматриваемых статей</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Упражнение 4 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Упражнение 4</span>
+                        </div>
+                        <div class="exercise-description">
+                            <p>Оптимизируйте следующие запросы:</p>
+                            <ul>
+                                <li>Исправьте N+1 проблему при выводе списка статей с именами авторов</li>
+                                <li>Напишите запрос для получения всех статей с их тегами и количеством комментариев за один запрос к БД</li>
+                                <li>Создайте представление (view), которое выводит статистику по категориям: название категории, количество статей, среднее количество просмотров</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Упражнение 5 -->
+                    <div class="exercise-item">
+                        <div class="exercise-header">
+                            <span class="exercise-number">Упражнение 5</span>
+                        </div>
+                        <div class="exercise-description">
+                            <p>Создайте сложный запрос с использованием Q-объектов:</p>
+                            <ul>
+                                <li>Найдите статьи, которые либо опубликованы, либо имеют более 100 просмотров, либо содержат тег "Python"</li>
+                                <li>Исключите из результатов статьи категории "Архив"</li>
+                                <li>Добавьте сортировку по убыванию даты создания</li>
+                                <li>Ограничьте результат 10 записями</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>📌 Задание:</strong> Выполните не менее трёх из предложенных упражнений и представьте решение.
+                </div>
+            </section>
+
+            <!-- Пример решения -->
+            <section id="example" class="content-section">
+                <h2 class="section-heading">🎯 Пример решения упражнения 3</h2>
+                
+                <div class="solution-container">
+                    <div class="solution-description">
+                        <p>Ниже представлено решение упражнения 3: QuerySet запросы для работы со статьями блога</p>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>1. Все опубликованные статьи, отсортированные по дате</h4>
+                        <pre><code class="language-python">from blog.models import Article
+from django.utils import timezone
+from datetime import timedelta
+
+# Опубликованные статьи, новые первыми
+published_articles = Article.objects.filter(
+    is_published=True
+).order_by('-created_at')
+
+# Альтернатива с явным указанием сортировки
+published_articles = Article.objects.filter(
+    is_published=True
+).order_by('-created_at', 'title')</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>2. Статьи с "Django" в заголовке (без учёта регистра)</h4>
+                        <pre><code class="language-python"># Без учёта регистра
+django_articles = Article.objects.filter(
+    title__icontains='django'
+)
+
+# С учётом регистра
+django_articles_exact = Article.objects.filter(
+    title__contains='Django'
+)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>3. Статьи категории за последние 30 дней</h4>
+                        <pre><code class="language-python">from datetime import datetime, timedelta
+
+# Определяем дату 30 дней назад
+date_30_days_ago = timezone.now() - timedelta(days=30)
+
+# Статьи определённой категории за последние 30 дней
+recent_category_articles = Article.objects.filter(
+    category__name='Программирование',
+    created_at__gte=date_30_days_ago
+)
+
+# С использованием связи по ID категории
+recent_category_articles = Article.objects.filter(
+    category_id=1,  # ID категории "Программирование"
+    created_at__gte=date_30_days_ago
+)</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>4. Количество комментариев для каждой статьи</h4>
+                        <pre><code class="language-python">from django.db.models import Count
+
+# Статьи с аннотацией количества комментариев
+articles_with_comment_count = Article.objects.annotate(
+    comment_count=Count('comments')
+).order_by('-comment_count')
+
+# Можно добавить фильтрацию по количеству комментариев
+popular_articles = Article.objects.annotate(
+    comment_count=Count('comments')
+).filter(
+    comment_count__gt=10
+).order_by('-comment_count')</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>5. Топ-5 самых просматриваемых статей</h4>
+                        <pre><code class="language-python"># Самые просматриваемые статьи
+top_viewed_articles = Article.objects.filter(
+    is_published=True
+).order_by('-views')[:5]
+
+# С дополнительной информацией
+top_viewed_with_details = Article.objects.select_related(
+    'category'
+).prefetch_related(
+    'tags'
+).filter(
+    is_published=True
+).annotate(
+    comment_count=Count('comments')
+).order_by('-views')[:5]</code></pre>
+                    </div>
+
+                    <div class="info-box success">
+                        <strong>✅ Совет:</strong> Всегда используйте <code>select_related</code> и <code>prefetch_related</code> для оптимизации запросов при работе со связанными объектами. Это поможет избежать N+1 проблемы.
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic2-5-theory.html" class="nav-button prev">← К материалам раздела 2</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic3-1-theory.html" class="nav-button next">К материалам раздела 3 →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Упражнения для самостоятельной работы.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 5.4 - Аутентификация и права доступа | Веб-разработка на Django</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#section1" class="nav-link">Аутентификация</a>
+                    <a href="#section2" class="nav-link">Права доступа</a>
+                    <a href="#section3" class="nav-link">Токены</a>
+                    <a href="#section4" class="nav-link">Практика</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="#">Раздел 5</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Тема 5.4</span>
+        </div>
+
+        <header class="theory-header">
+            <h1 class="theory-title">Тема 5.4: Аутентификация и права доступа в API</h1>
+            <p class="theory-subtitle">Защита API с помощью механизмов аутентификации и контроля доступа в Django REST Framework</p>
+        </header>
+
+        <main class="theory-content">
+            <section id="section1" class="content-section">
+                <h2 class="section-heading">Аутентификация в DRF</h2>
+                <div class="text-content">
+                    <p>Аутентификация определяет, кто отправляет запрос. DRF предоставляет несколько встроенных схем аутентификации.</p>
+                    
+                    <div class="code-example">
+                        <h4>Настройка аутентификации в settings.py</h4>
+                        <pre><code class="language-python">REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ]
+}</code></pre>
+                    </div>
+
+                    <h3>Основные типы аутентификации</h3>
+                    <div class="declaration-methods">
+                        <div class="method-item">
+                            <h4>SessionAuthentication</h4>
+                            <p>Использует сессии Django для аутентификации пользователей через браузер</p>
+                        </div>
+                        
+                        <div class="method-item">
+                            <h4>TokenAuthentication</h4>
+                            <p>Простая токен-аутентификация для API-клиентов</p>
+                        </div>
+                        
+                        <div class="method-item">
+                            <h4>JWTAuthentication</h4>
+                            <p>JSON Web Tokens для stateless-аутентификации</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section2" class="content-section">
+                <h2 class="section-heading">Права доступа (Permissions)</h2>
+                <div class="text-content">
+                    <p>Права доступа определяют, какие действия может выполнять аутентифицированный пользователь.</p>
+
+                    <div class="code-example">
+                        <h4>Настройка прав доступа по умолчанию</h4>
+                        <pre><code class="language-python">REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ]
+}</code></pre>
+                    </div>
+
+                    <h3>Встроенные классы прав доступа</h3>
+                    
+                    <div class="code-example">
+                        <h4>Использование permissions в ViewSet</h4>
+                        <pre><code class="language-python">from rest_framework import viewsets, permissions
+
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    
+    # Кастомное право доступа
+    def get_permissions(self):
+        if self.action == 'create':
+            return [permissions.IsAdminUser()]
+        return super().get_permissions()</code></pre>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>💡 Важно:</strong> Разрешённые классы прав:
+                        <ul>
+                            <li><code>AllowAny</code> — доступ для всех</li>
+                            <li><code>IsAuthenticated</code> — только аутентифицированные</li>
+                            <li><code>IsAdminUser</code> — только администраторы</li>
+                            <li><code>IsAuthenticatedOrReadOnly</code> — чтение для всех, запись для авторизованных</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section3" class="content-section">
+                <h2 class="section-heading">Работа с токенами</h2>
+                <div class="text-content">
+                    <h3>Token Authentication</h3>
+                    <p>Простая схема, где каждому пользователю генерируется уникальный токен.</p>
+                    
+                    <div class="code-example">
+                        <h4>Создание токена для пользователя</h4>
+                        <pre><code class="language-python">from rest_framework.authtoken.models import Token
+from django.contrib.auth.models import User
+
+# Создание пользователя и токена
+user = User.objects.create_user('username', 'email', 'password')
+token = Token.objects.create(user=user)
+print(token.key)  # Вывод токена</code></pre>
+                    </div>
+
+                    <div class="code-example">
+                        <h4>Использование токена в запросе</h4>
+                        <pre><code class="language-python"># Заголовок HTTP-запроса
+Authorization: Token 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b</code></pre>
+                    </div>
+
+                    <h3>JWT (JSON Web Token)</h3>
+                    <p>Более современный подход с access и refresh токенами.</p>
+                    
+                    <div class="code-example">
+                        <h4>Получение JWT токенов</h4>
+                        <pre><code class="language-python"># Установка библиотеки
+# pip install djangorestframework-simplejwt
+
+# В urls.py
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+urlpatterns = [
+    path('api/token/', TokenObtainPairView.as_view()),
+    path('api/token/refresh/', TokenRefreshView.as_view()),
+]</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section4" class="content-section">
+                <h2 class="section-heading">Практический пример</h2>
+                <div class="text-content">
+                    <h3>Полная реализация защищённого API</h3>
+                    
+                    <div class="code-example">
+                        <h4>Protected API с кастомными правами</h4>
+                        <pre><code class="language-python"># permissions.py
+from rest_framework import permissions
+
+class IsOwnerOrReadOnly(permissions.BasePermission):
+    """
+    Пользователь может редактировать только свои объекты
+    """
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return obj.owner == request.user
+
+# views.py
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from .models import Book
+from .serializers import BookSerializer
+from .permissions import IsOwnerOrReadOnly
+
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
+    
+    def perform_create(self, serializer):
+        # Автоматически назначаем владельца
+        serializer.save(owner=self.request.user)
+    
+    def get_queryset(self):
+        # Пользователь видит только свои книги
+        return Book.objects.filter(owner=self.request.user)</code></pre>
+                    </div>
+
+                    <h3>Рекомендации по безопасности</h3>
+                    
+                    <div class="recommendation-box1">
+                        <h4>Лучшие практики:</h4>
+                        <p><strong>Всегда используйте HTTPS</strong> в продакшене</p>
+                        <p><strong>Ограничивайте доступ</strong> по принципу минимальных привилегий</p>
+                        <p><strong>Используйте JWT</strong> для мобильных и SPA-приложений</p>
+                        <p><strong>Регулярно обновляйте токены</strong> и устанавливайте сроки действия</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h4>Ключевые моменты:</h4>
+                        <ul>
+                            <li>Аутентификация отвечает на вопрос "Кто вы?"</li>
+                            <li>Права доступа определяют "Что вам можно?"</li>
+                            <li>DRF предоставляет готовые решения для обеих задач</li>
+                            <li>Токен-аутентификация подходит для API-клиентов</li>
+                            <li>JWT — современный стандарт для stateless-приложений</li>
+                            <li>Всегда создавайте кастомные права для сложной бизнес-логики</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="theory-navigation">
+            <a href="topic5-3-theory.html" class="nav-button prev">← Предыдущая тема</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Веб-разработка на Django". Материал подготовлен для учебных целей.</p>
+        </footer>
+    </div>
+
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Основы QuerySet API | Django ORM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#what-is" class="nav-link">Что такое QuerySet</a>
+                    <a href="#basics" class="nav-link">Основные методы</a>
+                    <a href="#filters" class="nav-link">Фильтрация</a>
+                    <a href="#aggregation" class="nav-link">Агрегация</a>
+                    <a href="#optimization" class="nav-link">Оптимизация</a>
+                    <a href="#examples" class="nav-link">Примеры</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="topic2-1-theory.html">Раздел 2: Модели Django</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Основы QuerySet API</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Основы QuerySet API</h1>
+            <p class="theory-subtitle">Изучаем мощный интерфейс для работы с данными в Django ORM</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Введение -->
+            <section class="content-section">
+                <h2 class="section-heading">📚 Введение в QuerySet</h2>
+                <div class="content-box">
+                    <p><strong>QuerySet</strong> в Django — это лениво оцениваемая (lazy) коллекция объектов из базы данных. Он представляет собой SQL-запрос, который можно составлять, фильтровать, сортировать и выполнять только когда это необходимо.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Ключевая особенность:</strong> QuerySet ленивый (lazy) — он не выполняет запрос к базе данных до тех пор, пока вы явно не запросите данные (например, не вызовете <code>list()</code>, не начнёте итерировать или не используете методы, возвращающие конкретные значения).
+                    </div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h3>🔗 Цепочка методов</h3>
+                            <p>Можно комбинировать методы в цепочку</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>📊 Ленивое выполнение</h3>
+                            <p>Запрос выполняется только при необходимости</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🔄 Кэширование</h3>
+                            <p>Результаты кэшируются при первом обращении</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>⚡ Оптимизация</h3>
+                            <p>Автоматическая оптимизация запросов</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Что такое QuerySet -->
+            <section id="what-is" class="content-section">
+                <h2 class="section-heading">🔍 Что такое QuerySet?</h2>
+                
+                <div class="definition-box">
+                    <h3>Создание QuerySet</h3>
+                    <p>Каждая модель Django имеет менеджер <code>objects</code>, который предоставляет начальный QuerySet:</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python"># Получить QuerySet для модели Article
+from blog.models import Article
+
+# Создаём QuerySet (запрос ещё не выполнен)
+articles_qs = Article.objects.all()
+
+# QuerySet преобразуется в SQL только здесь
+for article in articles_qs:  # Выполняется запрос SELECT * FROM blog_article
+    print(article.title)</code></pre>
+                    </div>
+                    
+                    <div class="comparison-box">
+                        <h3>QuerySet vs Список объектов</h3>
+                        <div class="comparison-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>QuerySet</th>
+                                        <th>Список объектов</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Ленивое выполнение</td>
+                                        <td>Немедленное выполнение</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Можно фильтровать дальше</td>
+                                        <td>Фильтрация требует нового запроса</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Экономит память</td>
+                                        <td>Хранит все объекты в памяти</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Можно создавать цепочки</td>
+                                        <td>Цепочки не работают</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Пример ленивой природы QuerySet</h4>
+                        <pre><code class="language-python"># Создание QuerySet - запрос НЕ выполняется
+qs = Article.objects.all()
+
+# Добавление фильтра - запрос всё ещё НЕ выполняется
+qs = qs.filter(is_published=True)
+
+# Добавление сортировки - запрос всё ещё НЕ выполняется
+qs = qs.order_by('-created_at')
+
+# Только сейчас выполняется запрос к базе данных
+published_articles = list(qs)  # Выполняется SQL: SELECT ... WHERE is_published = True ORDER BY created_at DESC</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Основные методы QuerySet -->
+            <section id="basics" class="content-section">
+                <h2 class="section-heading">⚡ Основные методы QuerySet</h2>
+                
+                <div class="methods-grid">
+                    <div class="method-card">
+                        <h3><code>all()</code></h3>
+                        <p>Возвращает все объекты модели</p>
+                        <pre><code class="language-python">all_articles = Article.objects.all()</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>get()</code></h3>
+                        <p>Возвращает один объект. Бросает исключения если не найден или найдено несколько</p>
+                        <pre><code class="language-python">article = Article.objects.get(id=1)
+try:
+    article = Article.objects.get(title='Уникальный заголовок')
+except Article.DoesNotExist:
+    print("Статья не найдена")
+except Article.MultipleObjectsReturned:
+    print("Найдено несколько статей")</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>filter()</code></h3>
+                        <p>Фильтрует объекты по условиям</p>
+                        <pre><code class="language-python"># Статьи определённого автора
+articles = Article.objects.filter(author_id=1)
+
+# Опубликованные статьи
+published = Article.objects.filter(is_published=True)
+
+# Комбинация условий
+articles = Article.objects.filter(
+    is_published=True,
+    category__name='Программирование'
+)</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>exclude()</code></h3>
+                        <p>Исключает объекты по условиям</p>
+                        <pre><code class="language-python"># Все кроме статей определённого автора
+articles = Article.objects.exclude(author_id=1)
+
+# Неопубликованные статьи
+unpublished = Article.objects.exclude(is_published=True)
+
+# Комбинирование filter и exclude
+articles = Article.objects.filter(
+    category__name='Программирование'
+).exclude(
+    is_published=False
+)</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>order_by()</code></h3>
+                        <p>Сортирует результаты</p>
+                        <pre><code class="language-python"># Сортировка по дате (новые сначала)
+articles = Article.objects.order_by('-created_at')
+
+# Сортировка по нескольким полям
+articles = Article.objects.order_by('category', '-created_at')
+
+# Случайная сортировка
+random_articles = Article.objects.order_by('?')[:10]</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>values()</code></h3>
+                        <p>Возвращает словари вместо объектов</p>
+                        <pre><code class="language-python"># Получить только определённые поля
+articles_data = Article.objects.values('id', 'title', 'created_at')
+
+# Получить все поля
+all_data = Article.objects.values()
+
+# Результат - список словарей
+for data in articles_data:
+    print(data['title'], data['created_at'])</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>values_list()</code></h3>
+                        <p>Возвращает список кортежей</p>
+                        <pre><code class="language-python"># Получить список ID всех статей
+article_ids = Article.objects.values_list('id', flat=True)
+
+# Получить пары (id, title)
+id_title_pairs = Article.objects.values_list('id', 'title')
+
+# Результат: [(1, 'Заголовок 1'), (2, 'Заголовок 2'), ...]</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>count()</code></h3>
+                        <p>Возвращает количество объектов</p>
+                        <pre><code class="language-python"># Общее количество статей
+total = Article.objects.count()
+
+# Количество опубликованных статей
+published_count = Article.objects.filter(is_published=True).count()
+
+# Количество статей по категориям
+from django.db.models import Count
+category_counts = Article.objects.values(
+    'category__name'
+).annotate(
+    count=Count('id')
+).order_by('-count')</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>exists()</code></h3>
+                        <p>Проверяет, существуют ли объекты</p>
+                        <pre><code class="language-python"># Проверка существования статей
+has_articles = Article.objects.exists()
+
+# Проверка существования с условием
+has_published = Article.objects.filter(is_published=True).exists()
+
+# Более эффективно, чем count() > 0
+if Article.objects.filter(author_id=1).exists():
+    print("У автора есть статьи")</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>first()</code> / <code>last()</code></h3>
+                        <p>Возвращает первый/последний объект</p>
+                        <pre><code class="language-python"># Первая статья (по умолчанию сортировка по id)
+first_article = Article.objects.first()
+
+# Последняя опубликованная статья
+last_published = Article.objects.filter(
+    is_published=True
+).order_by('-created_at').first()
+
+# Последняя статья (используя last())
+last_article = Article.objects.order_by('created_at').last()</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>create()</code></h3>
+                        <p>Создаёт и сохраняет объект</p>
+                        <pre><code class="language-python"># Создание новой статьи
+new_article = Article.objects.create(
+    title='Новая статья',
+    content='Текст статьи...',
+    author_id=1,
+    is_published=True
+)
+
+# Эквивалентно:
+article = Article(
+    title='Новая статья',
+    content='Текст статьи...',
+    author_id=1,
+    is_published=True
+)
+article.save()</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>update()</code></h3>
+                        <p>Массовое обновление объектов</p>
+                        <pre><code class="language-python"># Обновить все статьи автора
+Article.objects.filter(author_id=1).update(
+    is_published=True
+)
+
+# Обновить с вычислением
+from django.db.models import F
+Article.objects.filter(
+    views__lt=100
+).update(
+    views=F('views') + 1  # Увеличить просмотры на 1
+)</code></pre>
+                    </div>
+                    
+                    <div class="method-card">
+                        <h3><code>delete()</code></h3>
+                        <p>Удаляет объекты</p>
+                        <pre><code class="language-python"># Удалить все неопубликованные статьи
+Article.objects.filter(is_published=False).delete()
+
+# Удалить статьи определённого автора
+Article.objects.filter(author_id=1).delete()
+
+# Удалить одну статью
+article = Article.objects.get(id=1)
+article.delete()  # Через объект</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Фильтрация и поиск -->
+            <section id="filters" class="content-section">
+                <h2 class="section-heading">🔍 Фильтрация и поиск</h2>
+                
+                <div class="filter-types">
+                    <h3>Типы фильтров (lookups)</h3>
+                    
+                    <div class="filter-grid">
+                        <div class="filter-card">
+                            <h4>Точное совпадение</h4>
+                            <pre><code class="language-python"># exact (по умолчанию)
+Article.objects.filter(title='Моя статья')
+Article.objects.filter(title__exact='Моя статья')
+
+# iexact (регистронезависимо)
+Article.objects.filter(title__iexact='моя статья')</code></pre>
+                        </div>
+                        
+                        <div class="filter-card">
+                            <h4>Частичное совпадение</h4>
+                            <pre><code class="language-python"># contains (содержит подстроку)
+Article.objects.filter(title__contains='Django')
+
+# icontains (регистронезависимо)
+Article.objects.filter(title__icontains='django')
+
+# startswith / istartswith
+Article.objects.filter(title__startswith='Как')
+
+# endswith / iendswith
+Article.objects.filter(title__endswith='руководство')</code></pre>
+                        </div>
+                        
+                        <div class="filter-card">
+                            <h4>Числовые фильтры</h4>
+                            <pre><code class="language-python"># Сравнение
+Article.objects.filter(views__gt=100)    # больше 100
+Article.objects.filter(views__gte=100)   # больше или равно
+Article.objects.filter(views__lt=50)     # меньше 50
+Article.objects.filter(views__lte=50)    # меньше или равно
+
+# Диапазон
+Article.objects.filter(
+    views__range=(10, 100)
+)  # от 10 до 100 включительно</code></pre>
+                        </div>
+                        
+                        <div class="filter-card">
+                            <h4>Дата и время</h4>
+                            <pre><code class="language-python">from datetime import date, timedelta
+
+# Статьи за последние 7 дней
+week_ago = date.today() - timedelta(days=7)
+recent = Article.objects.filter(
+    created_at__gte=week_ago
+)
+
+# Статьи за определённый год
+articles_2024 = Article.objects.filter(
+    created_at__year=2024
+)
+
+# Статьи за январь 2024
+jan_2024 = Article.objects.filter(
+    created_at__year=2024,
+    created_at__month=1
+)
+
+# Статьи опубликованные сегодня
+today = date.today()
+today_articles = Article.objects.filter(
+    published_date=today
+)</code></pre>
+                        </div>
+                        
+                        <div class="filter-card">
+                            <h4>Null и Boolean</h4>
+                            <pre><code class="language-python"># Поле равно NULL
+Article.objects.filter(published_date__isnull=True)
+
+# Поле не равно NULL
+Article.objects.filter(published_date__isnull=False)
+
+# Булевы значения
+Article.objects.filter(is_published=True)
+Article.objects.filter(is_published=False)</code></pre>
+                        </div>
+                        
+                        <div class="filter-card">
+                            <h4>Вхождение в список</h4>
+                            <pre><code class="language-python"># Статьи с ID из списка
+Article.objects.filter(id__in=[1, 2, 3, 5, 8])
+
+# Использование другого QuerySet
+author_ids = Author.objects.filter(
+    is_active=True
+).values_list('id', flat=True)
+articles = Article.objects.filter(
+    author_id__in=author_ids
+)</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h3>Комбинирование условий (Q объекты)</h3>
+                    <div class="code-example">
+                        <pre><code class="language-python">from django.db.models import Q
+
+# OR условие
+articles = Article.objects.filter(
+    Q(is_published=True) | Q(author_id=1)
+)
+
+# AND условие (эквивалентно filter с несколькими условиями)
+articles = Article.objects.filter(
+    Q(is_published=True) & Q(category_id=1)
+)
+
+# NOT условие
+articles = Article.objects.filter(
+    ~Q(is_published=False)  # Эквивалентно is_published=True
+)
+
+# Сложная комбинация
+articles = Article.objects.filter(
+    Q(is_published=True) | 
+    Q(author_id=1, created_at__year=2024)
+).exclude(
+    Q(category_id=3) & Q(views__lt=10)
+)</code></pre>
+                    </div>
+                    
+                    <h3>Фильтрация по связанным полям</h3>
+                    <div class="code-example">
+                        <pre><code class="language-python"># Статьи определённого автора (ForeignKey)
+articles = Article.objects.filter(author__username='ivan')
+
+# Статьи с тегом 'Python' (ManyToManyField)
+articles = Article.objects.filter(tags__name='Python')
+
+# Статьи в категории 'Программирование' и тегом 'Django'
+articles = Article.objects.filter(
+    category__name='Программирование',
+    tags__name='Django'
+)
+
+# Глубокая связь (через несколько моделей)
+# Комментарии к статьям определённого автора
+comments = Comment.objects.filter(
+    article__author__username='ivan'
+)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Агрегация и аннотации -->
+            <section id="aggregation" class="content-section">
+                <h2 class="section-heading">📊 Агрегация и аннотации</h2>
+                
+                <div class="aggregation-examples">
+                    <h3>Агрегация (aggregate)</h3>
+                    <p>Вычисляет значения по всему QuerySet (одно значение для всего набора)</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python">from django.db.models import Avg, Max, Min, Sum, Count
+
+# Общее количество статей
+stats = Article.objects.aggregate(
+    total=Count('id')
+)
+# Результат: {'total': 42}
+
+# Несколько агрегаций
+stats = Article.objects.aggregate(
+    total=Count('id'),
+    published=Count('id', filter=Q(is_published=True)),
+    max_views=Max('views'),
+    avg_views=Avg('views'),
+    total_views=Sum('views')
+)
+
+# Агрегация с фильтром
+published_stats = Article.objects.filter(
+    is_published=True
+).aggregate(
+    count=Count('id'),
+    avg_rating=Avg('rating')
+)</code></pre>
+                    </div>
+                    
+                    <h3>Аннотация (annotate)</h3>
+                    <p>Добавляет вычисляемые поля к каждому объекту в QuerySet</p>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python">from django.db.models import Count, Avg, F, ExpressionWrapper
+from django.db.models import DurationField
+from datetime import timedelta
+
+# Количество комментариев для каждой статьи
+articles = Article.objects.annotate(
+    comment_count=Count('comments')
+).order_by('-comment_count')
+
+# Средний рейтинг для каждой статьи
+articles = Article.objects.annotate(
+    avg_rating=Avg('comments__rating')
+).filter(
+    avg_rating__gte=4.0
+)
+
+# Вычисляемые поля
+articles = Article.objects.annotate(
+    # Разница между датами
+    days_since_published=ExpressionWrapper(
+        F('published_date') - F('created_at'),
+        output_field=DurationField()
+    ),
+    
+    # Просмотры на день
+    views_per_day=F('views') / F('days_since_published')
+).filter(
+    views_per_day__gt=10
+)
+
+# Группировка с аннотацией
+from django.db.models import Count
+categories = Category.objects.annotate(
+    article_count=Count('articles'),
+    total_views=Sum('articles__views')
+).filter(
+    article_count__gt=0
+).order_by('-total_views')</code></pre>
+                    </div>
+                    
+                    <h3>Оптимизация запросов с select_related и prefetch_related</h3>
+                    <div class="code-example">
+                        <pre><code class="language-python"># Без оптимизации (N+1 проблема)
+articles = Article.objects.all()
+for article in articles:
+    print(article.author.username)  # Отдельный запрос для каждой статьи
+
+# С select_related (для ForeignKey, OneToOneField)
+articles = Article.objects.select_related('author', 'category').all()
+for article in articles:
+    print(article.author.username)  # Данные уже загружены
+
+# С prefetch_related (для ManyToManyField, reverse ForeignKey)
+articles = Article.objects.prefetch_related('tags', 'comments').all()
+for article in articles:
+    print(article.tags.all())  # Все теги загружены одним запросом
+    for comment in article.comments.all():  # Все комментарии загружены
+        print(comment.text)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Оптимизация запросов -->
+            <section id="optimization" class="content-section">
+                <h2 class="section-heading">⚡ Оптимизация запросов</h2>
+                
+                <div class="optimization-tips">
+                    <div class="tip-card">
+                        <h3>🚫 Избегайте N+1 проблемы</h3>
+                        <pre><code class="language-python"># ПЛОХО: N+1 запросов
+articles = Article.objects.all()
+for article in articles:
+    # Отдельный запрос для каждой статьи
+    print(article.author.username)  
+
+# ХОРОШО: 1 запрос
+articles = Article.objects.select_related('author').all()
+for article in articles:
+    # Данные автора уже загружены
+    print(article.author.username)</code></pre>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3>🎯 Используйте только нужные поля</h3>
+                        <pre><code class="language-python"># ПЛОХО: загружаются все поля
+articles = Article.objects.all()
+
+# ХОРОШО: загружаем только нужные поля
+articles = Article.objects.only('id', 'title', 'created_at')
+
+# или используем values/values_list
+articles = Article.objects.values('id', 'title')
+
+# defer для исключения тяжёлых полей
+articles = Article.objects.defer('content', 'full_text')</code></pre>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3>🔢 Используйте count() вместо len()</h3>
+                        <pre><code class="language-python"># ПЛОХО: загружает все объекты в память
+articles = Article.objects.filter(is_published=True)
+count = len(articles)  # SELECT * FROM ...
+
+# ХОРОШО: выполняет COUNT в базе данных
+count = Article.objects.filter(is_published=True).count()</code></pre>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3>💾 Кэширование QuerySet</h3>
+                        <pre><code class="language-python"># QuerySet кэшируется при первом обращении
+articles = Article.objects.all()
+
+# Первый раз - выполняется запрос
+list(articles)  
+
+# Второй раз - используется кэш
+for article in articles:
+    print(article.title)
+
+# Но! Фильтрация создаёт новый QuerySet
+filtered = articles.filter(is_published=True)  # Новый запрос</code></pre>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3>⏱️ Используйте bulk операции</h3>
+                        <pre><code class="language-python"># ПЛОХО: много отдельных запросов
+for i in range(1000):
+    Article.objects.create(title=f'Статья {i}')
+
+# ХОРОШО: один запрос
+articles = [
+    Article(title=f'Статья {i}')
+    for i in range(1000)
+]
+Article.objects.bulk_create(articles)
+
+# Bulk update
+Article.objects.filter(
+    is_published=False
+).update(
+    is_published=True
+)</code></pre>
+                    </div>
+                </div>
+                
+                <div class="debug-tools">
+                    <h3>🔧 Инструменты для отладки запросов</h3>
+                    
+                    <div class="code-example">
+                        <h4>Django Debug Toolbar</h4>
+                        <pre><code class="language-python"># settings.py
+INSTALLED_APPS = [
+    'debug_toolbar',
+    # ...
+]
+
+MIDDLEWARE = [
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
+    # ...
+]
+
+INTERNAL_IPS = ['127.0.0.1']</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>Просмотр SQL запросов</h4>
+                        <pre><code class="language-python"># В консоли Django
+>>> from django.db import connection
+>>> articles = Article.objects.all()
+>>> print(articles.query)  # Показать SQL
+>>> list(articles)  # Выполнить запрос
+>>> print(connection.queries)  # Показать все выполненные запросы
+
+# Использование explain()
+>>> Article.objects.all().explain()
+>>> Article.objects.filter(is_published=True).explain(analyze=True)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Практические примеры -->
+            <section id="examples" class="content-section">
+                <h2 class="section-heading">📝 Практические примеры</h2>
+                
+                <div class="real-world-examples">
+                    <div class="example-box">
+                        <h3>Пример 1: Пагинация статей</h3>
+                        <pre><code class="language-python">def get_articles_page(page_number=1, page_size=10):
+    """Получить страницу статей с пагинацией"""
+    start = (page_number - 1) * page_size
+    end = start + page_size
+    
+    # Оптимизированный запрос
+    articles = Article.objects.select_related(
+        'author', 'category'
+    ).prefetch_related(
+        'tags'
+    ).filter(
+        is_published=True
+    ).order_by(
+        '-created_at'
+    )[start:end]
+    
+    # Подсчёт общего количества для пагинатора
+    total_count = Article.objects.filter(
+        is_published=True
+    ).count()
+    
+    return {
+        'articles': articles,
+        'total_pages': (total_count + page_size - 1) // page_size,
+        'current_page': page_number
+    }</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример 2: Поиск статей</h3>
+                        <pre><code class="language-python">def search_articles(query, category_id=None):
+    """Поиск статей по тексту"""
+    from django.db.models import Q
+    
+    # Базовый QuerySet
+    qs = Article.objects.filter(is_published=True)
+    
+    # Поиск по тексту
+    if query:
+        qs = qs.filter(
+            Q(title__icontains=query) |
+            Q(content__icontains=query) |
+            Q(tags__name__icontains=query)
+        ).distinct()  # Важно при поиске по ManyToManyField
+    
+    # Фильтр по категории
+    if category_id:
+        qs = qs.filter(category_id=category_id)
+    
+    # Оптимизация и сортировка
+    qs = qs.select_related('author', 'category')\
+           .prefetch_related('tags')\
+           .order_by('-created_at')
+    
+    return qs</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример 3: Статистика по авторам</h3>
+                        <pre><code class="language-python">from django.db.models import Count, Avg, Sum
+from django.contrib.auth.models import User
+
+def get_authors_statistics():
+    """Статистика по авторам"""
+    return User.objects.filter(
+        articles__isnull=False  # Только авторы со статьями
+    ).annotate(
+        article_count=Count('articles'),
+        published_count=Count('articles', filter=Q(articles__is_published=True)),
+        total_views=Sum('articles__views'),
+        avg_rating=Avg('articles__comments__rating'),
+        last_article_date=Max('articles__created_at')
+    ).filter(
+        article_count__gt=0
+    ).order_by(
+        '-total_views'
+    ).values(
+        'username',
+        'article_count',
+        'published_count',
+        'total_views',
+        'avg_rating'
+    )</code></pre>
+                    </div>
+                    
+                    <div class="example-box">
+                        <h3>Пример 4: Топ популярных статей</h3>
+                        <pre><code class="language-python">from datetime import datetime, timedelta
+
+def get_popular_articles(days=7, limit=10):
+    """Самые популярные статьи за N дней"""
+    date_from = datetime.now() - timedelta(days=days)
+    
+    return Article.objects.filter(
+        is_published=True,
+        created_at__gte=date_from
+    ).annotate(
+        # Взаимодействие = просмотры + комментарии * 10
+        engagement=ExpressionWrapper(
+            F('views') + Count('comments') * 10,
+            output_field=models.IntegerField()
+        )
+    ).select_related(
+        'author', 'category'
+    ).prefetch_related(
+        'tags'
+    ).order_by(
+        '-engagement'
+    )[:limit]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="cheatsheet-box">
+                    <h3>📋 Шпаргалка по QuerySet API</h3>
+                    <div class="cheatsheet">
+                        <div class="cheatsheet-column">
+                            <h4>Основные методы</h4>
+                            <ul>
+                                <li><code>all()</code> - все объекты</li>
+                                <li><code>filter()</code> - фильтрация</li>
+                                <li><code>exclude()</code> - исключение</li>
+                                <li><code>get()</code> - один объект</li>
+                                <li><code>order_by()</code> - сортировка</li>
+                                <li><code>values()</code> - словари</li>
+                                <li><code>values_list()</code> - кортежи</li>
+                                <li><code>count()</code> - количество</li>
+                                <li><code>exists()</code> - проверка</li>
+                                <li><code>first()/last()</code> - первый/последний</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Операции</h4>
+                            <ul>
+                                <li><code>create()</code> - создание</li>
+                                <li><code>update()</code> - обновление</li>
+                                <li><code>delete()</code> - удаление</li>
+                                <li><code>aggregate()</code> - агрегация</li>
+                                <li><code>annotate()</code> - аннотация</li>
+                                <li><code>distinct()</code> - уникальные</li>
+                                <li><code>only()</code> - только поля</li>
+                                <li><code>defer()</code> - исключить поля</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="cheatsheet-column">
+                            <h4>Оптимизация</h4>
+                            <ul>
+                                <li><code>select_related()</code> - для ForeignKey</li>
+                                <li><code>prefetch_related()</code> - для ManyToMany</li>
+                                <li><code>only()/defer()</code> - выбор полей</li>
+                                <li><code>iterator()</code> - потоковая обработка</li>
+                                <li><code>bulk_create()</code> - массовое создание</li>
+                                <li><code>bulk_update()</code> - массовое обновление</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic2-4-theory.html" class="nav-button prev">← Миграции</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+            <a href="topic2-6-theory.html" class="nav-button next">Админ-панель Django →</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Основы QuerySet API.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>

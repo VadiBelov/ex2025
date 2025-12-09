@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Введение в REST API | Django REST Framework</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/code-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигационная панель -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="../index.html" class="nav-logo">← На главную</a>
+                <div class="nav-links">
+                    <a href="#what-is-rest" class="nav-link">Что такое REST</a>
+                    <a href="#principles" class="nav-link">Принципы REST</a>
+                    <a href="#django-rest" class="nav-link">Django REST</a>
+                    <a href="#first-api" class="nav-link">Первое API</a>
+                    <a href="#serializers" class="nav-link">Сериализаторы</a>
+                    <a href="#viewsets" class="nav-link">ViewSets</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs">
+            <a href="../index.html">Главная</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Введение в REST API</span>
+        </div>
+
+        <!-- Заголовок -->
+        <header class="theory-header">
+            <h1 class="theory-title">Введение в REST API</h1>
+            <p class="theory-subtitle">Изучаем создание RESTful API с использованием Django REST Framework</p>
+        </header>
+
+        <main class="theory-content">
+            <!-- Что такое REST -->
+            <section id="what-is-rest" class="content-section">
+                <h2 class="section-heading">📚 Что такое REST API?</h2>
+                <div class="content-box">
+                    <p><strong>REST (Representational State Transfer)</strong> — это архитектурный стиль для создания распределенных систем, основанный на использовании HTTP протокола. REST API позволяет различным приложениям обмениваться данными через HTTP запросы.</p>
+                    
+                    <div class="info-box">
+                        <strong>📌 Основная идея:</strong> REST рассматривает все данные как ресурсы, доступные через уникальные URL. Каждый ресурс можно получать, создавать, изменять и удалять с помощью стандартных HTTP методов.
+                    </div>
+                    
+                    <div class="rest-characteristics">
+                        <h3>Характеристики RESTful систем:</h3>
+                        <div class="characteristics-grid">
+                            <div class="characteristic-card">
+                                <h4>🔄 Статусность (Stateless)</h4>
+                                <p>Каждый запрос содержит всю необходимую информацию для его обработки</p>
+                            </div>
+                            <div class="characteristic-card">
+                                <h4>🔗 Единообразие интерфейса</h4>
+                                <p>Стандартные HTTP методы и соглашения об именовании</p>
+                            </div>
+                            <div class="characteristic-card">
+                                <h4>🏗️ Кэшируемость</h4>
+                                <p>Ответы могут быть закэшированы для улучшения производительности</p>
+                            </div>
+                            <div class="characteristic-card">
+                                <h4>🧩 Слоистая архитектура</h4>
+                                <p>Клиент не знает, подключен ли он непосредственно к серверу или через промежуточные узлы</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="rest-vs-soap">
+                        <h3>REST vs SOAP: Основные различия</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Характеристика</th>
+                                    <th>REST</th>
+                                    <th>SOAP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Протокол</strong></td>
+                                    <td>HTTP/HTTPS</td>
+                                    <td>HTTP, SMTP, TCP и др.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Формат данных</strong></td>
+                                    <td>JSON, XML, HTML, Plain Text</td>
+                                    <td>Только XML</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Подход</strong></td>
+                                    <td>Архитектурный стиль</td>
+                                    <td>Протокол</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Производительность</strong></td>
+                                    <td>Высокая (легковесный)</td>
+                                    <td>Ниже (тяжелый XML)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Кэширование</strong></td>
+                                    <td>Да (встроено в HTTP)</td>
+                                    <td>Нет</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Использование</strong></td>
+                                    <td>Веб-сервисы, мобильные приложения</td>
+                                    <td>Корпоративные системы, банки</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Принципы REST -->
+            <section id="principles" class="content-section">
+                <h2 class="section-heading">🏗️ Принципы REST архитектуры</h2>
+                
+                <div class="rest-principles">
+                    <h3>6 ключевых принципов REST</h3>
+                    
+                    <div class="principles-grid">
+                        <div class="principle-card">
+                            <div class="principle-number">1</div>
+                            <h4>Единообразный интерфейс</h4>
+                            <p>Стандартные HTTP методы для операций с ресурсами:</p>
+                            <ul>
+                                <li><code>GET</code> - получение ресурса</li>
+                                <li><code>POST</code> - создание ресурса</li>
+                                <li><code>PUT/PATCH</code> - обновление ресурса</li>
+                                <li><code>DELETE</code> - удаление ресурса</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="principle-card">
+                            <div class="principle-number">2</div>
+                            <h4>Stateless (без состояния)</h4>
+                            <p>Каждый HTTP запрос должен содержать всю необходимую информацию для его обработки. Сервер не хранит состояние клиента между запросами.</p>
+                            <pre><code class="language-http"># Stateless пример
+GET /api/users/123 HTTP/1.1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json</code></pre>
+                        </div>
+                        
+                        <div class="principle-card">
+                            <div class="principle-number">3</div>
+                            <h4>Кэшируемость</h4>
+                            <p>Ответы должны явно указывать, можно ли их кэшировать и как долго. Это улучшает производительность.</p>
+                            <pre><code class="language-http">HTTP/1.1 200 OK
+Cache-Control: max-age=3600
+ETag: "33a64df551425fcc55e4d42a148795d9f25f89d4"
+Last-Modified: Wed, 21 Oct 2015 07:28:00 GMT</code></pre>
+                        </div>
+                        
+                        <div class="principle-card">
+                            <div class="principle-number">4</div>
+                            <h4>Клиент-сервер архитектура</h4>
+                            <p>Четкое разделение ответственности: клиент отвечает за UI/UX, сервер - за хранение данных и бизнес-логику.</p>
+                            <div class="architecture">
+                                <div class="client">Клиент<br>(UI, UX)</div>
+                                <div class="arrow">← HTTP →</div>
+                                <div class="server">Сервер<br>(Данные, Логика)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="principle-card">
+                            <div class="principle-number">5</div>
+                            <h4>Слоистая система</h4>
+                            <p>Система может состоять из нескольких слоев (прокси, балансировщики, кэш). Клиент не знает о промежуточных слоях.</p>
+                            <div class="layers">
+                                <div class="layer">Клиент</div>
+                                <div class="layer">Прокси</div>
+                                <div class="layer">Балансировщик</div>
+                                <div class="layer">Сервер</div>
+                            </div>
+                        </div>
+                        
+                        <div class="principle-card">
+                            <div class="principle-number">6</div>
+                            <h4>Code on Demand (опционально)</h4>
+                            <p>Сервер может передавать исполняемый код клиенту (например, JavaScript). Это единственный необязательный принцип.</p>
+                            <pre><code class="language-html">&lt;script src="/api/widget.js"&gt;&lt;/script&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rest-conventions">
+                    <h3>Соглашения REST API</h3>
+                    
+                    <div class="conventions-grid">
+                        <div class="convention-card">
+                            <h4>Именование ресурсов</h4>
+                            <p>Используйте существительные во множественном числе:</p>
+                            <pre><code>✅ /api/users
+✅ /api/articles
+❌ /api/getUsers
+❌ /api/user_list</code></pre>
+                        </div>
+                        
+                        <div class="convention-card">
+                            <h4>Иерархия ресурсов</h4>
+                            <p>Вложенные ресурсы через путь:</p>
+                            <pre><code>/api/users/{id}/posts
+/api/users/{id}/posts/{post_id}/comments</code></pre>
+                        </div>
+                        
+                        <div class="convention-card">
+                            <h4>Фильтрация, сортировка, пагинация</h4>
+                            <p>Через query parameters:</p>
+                            <pre><code>/api/articles?category=tech
+/api/articles?sort=-created_at
+/api/articles?page=2&limit=10</code></pre>
+                        </div>
+                        
+                        <div class="convention-card">
+                            <h4>Статус коды HTTP</h4>
+                            <p>Используйте правильные статус коды:</p>
+                            <ul>
+                                <li><code>200</code> - Успех</li>
+                                <li><code>201</code> - Создано</li>
+                                <li><code>400</code> - Ошибка клиента</li>
+                                <li><code>404</code> - Не найдено</li>
+                                <li><code>500</code> - Ошибка сервера</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="http-methods-detail">
+                    <h3>HTTP методы в REST</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Метод</th>
+                                <th>Описание</th>
+                                <th>Идемпотентность</th>
+                                <th>Безопасность</th>
+                                <th>Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>GET</strong></td>
+                                <td>Получение ресурса или списка ресурсов</td>
+                                <td>✅ Да</td>
+                                <td>✅ Да</td>
+                                <td><code>GET /api/users</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>POST</strong></td>
+                                <td>Создание нового ресурса</td>
+                                <td>❌ Нет</td>
+                                <td>❌ Нет</td>
+                                <td><code>POST /api/users</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PUT</strong></td>
+                                <td>Полное обновление ресурса</td>
+                                <td>✅ Да</td>
+                                <td>❌ Нет</td>
+                                <td><code>PUT /api/users/1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PATCH</strong></td>
+                                <td>Частичное обновление ресурса</td>
+                                <td>❌ Нет</td>
+                                <td>❌ Нет</td>
+                                <td><code>PATCH /api/users/1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>DELETE</strong></td>
+                                <td>Удаление ресурса</td>
+                                <td>✅ Да</td>
+                                <td>❌ Нет</td>
+                                <td><code>DELETE /api/users/1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>HEAD</strong></td>
+                                <td>Получение заголовков ресурса</td>
+                                <td>✅ Да</td>
+                                <td>✅ Да</td>
+                                <td><code>HEAD /api/users</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>OPTIONS</strong></td>
+                                <td>Получение доступных методов</td>
+                                <td>✅ Да</td>
+                                <td>✅ Да</td>
+                                <td><code>OPTIONS /api/users</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Django REST Framework -->
+            <section id="django-rest" class="content-section">
+                <h2 class="section-heading">🚀 Django REST Framework (DRF)</h2>
+                
+                <div class="drf-introduction">
+                    <h3>Что такое Django REST Framework?</h3>
+                    <p><strong>Django REST Framework (DRF)</strong> — это мощный и гибкий инструментарий для создания Web API в Django. Он предоставляет все необходимые компоненты для быстрой разработки RESTful API.</p>
+                    
+                    <div class="info-box">
+                        <strong>🎯 Основные возможности DRF:</strong> Сериализация, Viewsets, Роутеры, Аутентификация, Разрешения, Документация API, Тестирование и многое другое.
+                    </div>
+                    
+                    <div class="drf-features">
+                        <h4>Преимущества Django REST Framework:</h4>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <h5>🔧 Сериализаторы</h5>
+                                <p>Преобразование данных Django моделей в JSON/XML и обратно</p>
+                            </div>
+                            <div class="feature-card">
+                                <h5>👁️ ViewSets</h5>
+                                <p>Готовые представления для CRUD операций</p>
+                            </div>
+                            <div class="feature-card">
+                                <h5>🛡️ Аутентификация</h5>
+                                <p>Встроенная поддержка Token, Session, OAuth аутентификации</p>
+                            </div>
+                            <div class="feature-card">
+                                <h5>📚 Документация</h5>
+                                <p>Автоматическая генерация документации API</p>
+                            </div>
+                            <div class="feature-card">
+                                <h5>🧪 Тестирование</h5>
+                                <p>Инструменты для тестирования API</p>
+                            </div>
+                            <div class="feature-card">
+                                <h5>🔌 Расширяемость</h5>
+                                <p>Легко расширяется кастомной логикой</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="installation-setup">
+                    <h3>Установка и настройка DRF</h3>
+                    
+                    <div class="code-example">
+                        <h4>1. Установка пакетов</h4>
+                        <pre><code class="language-bash"># Установка Django REST Framework
+pip install djangorestframework
+pip install django-cors-headers  # Для CORS поддержки
+
+# Для дополнительных возможностей
+pip install djangorestframework-simplejwt  # JWT аутентификация
+pip install drf-yasg  # Документация Swagger</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>2. Настройка settings.py</h4>
+                        <pre><code class="language-python"># settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    
+    # Сторонние приложения
+    'rest_framework',
+    'rest_framework.authtoken',  # Для токенов
+    'corsheaders',  # Для CORS
+    
+    # Ваши приложения
+    'api',
+]
+
+# Настройки REST Framework
+REST_FRAMEWORK = {
+    # Пагинация по умолчанию
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
+    
+    # Аутентификация по умолчанию
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    
+    # Разрешения по умолчанию
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    
+    # Парсеры
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+        'rest_framework.parsers.FormParser',
+        'rest_framework.parsers.MultiPartParser',
+    ],
+    
+    # Рендереры
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+        'rest_framework.renderers.BrowsableAPIRenderer',  # Web интерфейс
+    ],
+}
+
+# Настройки CORS (если используете разные домены)
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",  # React/Vue приложение
+    "http://127.0.0.1:3000",
+]
+
+# Или разрешить все (только для разработки!)
+# CORS_ALLOW_ALL_ORIGINS = True</code></pre>
+                    </div>
+                    
+                    <div class="code-example">
+                        <h4>3. Настройка urls.py</h4>
+                        <pre><code class="language-python"># urls.py проекта
+from django.contrib import admin
+from django.urls import path, include
+from rest_framework.authtoken.views import obtain_auth_token
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    
+    # API endpoints
+    path('api/', include('api.urls')),
+    
+    # Получение токена аутентификации
+    path('api-token-auth/', obtain_auth_token, name='api_token_auth'),
+    
+    # Документация API (если используете drf-yasg)
+    # path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
+]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="project-structure">
+                    <h3>Структура проекта API</h3>
+                    <pre><code>myproject/
+├── manage.py
+├── myproject/
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+└── api/  # Приложение для API
+    ├── __init__.py
+    ├── admin.py
+    ├── apps.py
+    ├── models.py
+    ├── serializers.py  # Сериализаторы
+    ├── views.py       # Представления API
+    ├── urls.py        # Маршруты API
+    ├── permissions.py # Кастомные разрешения
+    └── tests.py</code></pre>
+                </div>
+            </section>
+
+            <!-- Первое API -->
+            <section id="first-api" class="content-section">
+                <h2 class="section-heading">🎯 Создание первого API</h2>
+                
+                <div class="first-api-tutorial">
+                    <h3>Пошаговое создание простого API</h3>
+                    
+                    <div class="step-by-step">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Создание модели</h4>
+                                <pre><code class="language-python"># api/models.py
+from django.db import models
+from django.contrib.auth.models import User
+
+class Article(models.Model):
+    """Модель статьи блога"""
+    title = models.CharField(max_length=200, verbose_name='Заголовок')
+    content = models.TextField(verbose_name='Содержание')
+    author = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='articles'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_published = models.BooleanField(default=False)
+    views = models.IntegerField(default=0)
+    
+    def __str__(self):
+        return self.title
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Статья'
+        verbose_name_plural = 'Статьи'</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Создание сериализатора</h4>
+                                <pre><code class="language-python"># api/serializers.py
+from rest_framework import serializers
+from .models import Article
+from django.contrib.auth.models import User
+
+class UserSerializer(serializers.ModelSerializer):
+    """Сериализатор для пользователя"""
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name']
+        read_only_fields = ['id']
+
+class ArticleSerializer(serializers.ModelSerializer):
+    """Сериализатор для статьи"""
+    author = UserSerializer(read_only=True)  # Вложенный сериализатор
+    author_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        source='author',
+        write_only=True
+    )
+    
+    class Meta:
+        model = Article
+        fields = [
+            'id', 'title', 'content', 'author', 'author_id',
+            'created_at', 'updated_at', 'is_published', 'views'
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at', 'author']
+    
+    def validate_title(self, value):
+        """Кастомная валидация заголовка"""
+        if len(value) < 5:
+            raise serializers.ValidationError(
+                'Заголовок должен содержать минимум 5 символов'
+            )
+        return value
+    
+    def create(self, validated_data):
+        """Создание статьи с увеличением счетчика"""
+        article = Article.objects.create(**validated_data)
+        return article
+    
+    def update(self, instance, validated_data):
+        """Обновление статьи"""
+        instance.title = validated_data.get('title', instance.title)
+        instance.content = validated_data.get('content', instance.content)
+        instance.is_published = validated_data.get('is_published', instance.is_published)
+        instance.save()
+        return instance</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Создание представлений API</h4>
+                                <pre><code class="language-python"># api/views.py
+from rest_framework import viewsets, permissions, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
+from .models import Article
+from .serializers import ArticleSerializer
+from .permissions import IsAuthorOrReadOnly
+
+class ArticleViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet для работы со статьями.
+    
+    list:
+    Возвращает список статей.
+    
+    retrieve:
+    Возвращает детальную информацию о статье.
+    
+    create:
+    Создает новую статью.
+    
+    update:
+    Обновляет статью полностью.
+    
+    partial_update:
+    Частично обновляет статью.
+    
+    destroy:
+    Удаляет статью.
+    """
+    queryset = Article.objects.all()
+    serializer_class = ArticleSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly]
+    
+    def perform_create(self, serializer):
+        """Автоматически устанавливаем автора"""
+        serializer.save(author=self.request.user)
+    
+    def get_queryset(self):
+        """Фильтрация queryset"""
+        queryset = Article.objects.all()
+        
+        # Фильтрация по автору
+        author_id = self.request.query_params.get('author_id')
+        if author_id:
+            queryset = queryset.filter(author_id=author_id)
+        
+        # Фильтрация по статусу публикации
+        is_published = self.request.query_params.get('is_published')
+        if is_published is not None:
+            queryset = queryset.filter(is_published=is_published.lower() == 'true')
+        
+        # Поиск по заголовку
+        search = self.request.query_params.get('search')
+        if search:
+            queryset = queryset.filter(title__icontains=search)
+        
+        return queryset
+    
+    @action(detail=True, methods=['post'])
+    def publish(self, request, pk=None):
+        """Действие для публикации статьи"""
+        article = self.get_object()
+        article.is_published = True
+        article.save()
+        return Response({'status': 'Статья опубликована'})
+    
+    @action(detail=True, methods=['post'])
+    def increment_views(self, request, pk=None):
+        """Действие для увеличения счетчика просмотров"""
+        article = self.get_object()
+        article.views += 1
+        article.save()
+        return Response({'views': article.views})
+    
+    @action(detail=False, methods=['get'])
+    def published(self, request):
+        """Список опубликованных статей"""
+        published_articles = Article.objects.filter(is_published=True)
+        page = self.paginate_queryset(published_articles)
+        
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        
+        serializer = self.get_serializer(published_articles, many=True)
+        return Response(serializer.data)</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Создание кастомных разрешений</h4>
+                                <pre><code class="language-python"># api/permissions.py
+from rest_framework import permissions
+
+class IsAuthorOrReadOnly(permissions.BasePermission):
+    """
+    Разрешение, позволяющее редактировать объект только автору.
+    """
+    
+    def has_object_permission(self, request, view, obj):
+        # Разрешения на чтение разрешены для любого запроса
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        
+        # Разрешения на запись только для автора
+        return obj.author == request.user
+
+class IsAdminOrReadOnly(permissions.BasePermission):
+    """
+    Разрешение, позволяющее редактировать объект только администраторам.
+    """
+    
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        
+        return request.user and request.user.is_staff
+
+class IsOwnerOrAdmin(permissions.BasePermission):
+    """
+    Разрешение, позволяющее доступ только владельцу или администратору.
+    """
+    
+    def has_object_permission(self, request, view, obj):
+        return obj.user == request.user or request.user.is_staff</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h4>Настройка маршрутов API</h4>
+                                <pre><code class="language-python"># api/urls.py
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from . import views
+
+# Создаем router и регистрируем ViewSet
+router = DefaultRouter()
+router.register(r'articles', views.ArticleViewSet, basename='article')
+
+urlpatterns = [
+    # Маршруты ViewSet
+    path('', include(router.urls)),
+    
+    # Дополнительные маршруты
+    path('articles/published/', views.ArticleViewSet.as_view({'get': 'published'}), name='articles-published'),
+    
+    # Простые API Views (альтернатива)
+    path('simple/articles/', views.ArticleListAPIView.as_view(), name='article-list'),
+    path('simple/articles/&lt;int:pk>/', views.ArticleDetailAPIView.as_view(), name='article-detail'),
+]</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">6</div>
+                            <div class="step-content">
+                                <h4>Альтернатива: API Views (без ViewSet)</h4>
+                                <pre><code class="language-python"># Альтернативная реализация с APIView
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.http import Http404
+
+class ArticleListAPIView(APIView):
+    """Список статей и создание новой"""
+    
+    def get(self, request):
+        articles = Article.objects.filter(is_published=True)
+        serializer = ArticleSerializer(articles, many=True)
+        return Response(serializer.data)
+    
+    def post(self, request):
+        serializer = ArticleSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(author=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class ArticleDetailAPIView(APIView):
+    """Детальная информация, обновление, удаление статьи"""
+    
+    def get_object(self, pk):
+        try:
+            return Article.objects.get(pk=pk, is_published=True)
+        except Article.DoesNotExist:
+            raise Http404
+    
+    def get(self, request, pk):
+        article = self.get_object(pk)
+        serializer = ArticleSerializer(article)
+        return Response(serializer.data)
+    
+    def put(self, request, pk):
+        article = self.get_object(pk)
+        serializer = ArticleSerializer(article, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def delete(self, request, pk):
+        article = self.get_object(pk)
+        article.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="api-testing">
+                    <h3>Тестирование API</h3>
+                    
+                    <div class="testing-examples">
+                        <div class="test-card">
+                            <h4>1. Использование браузера (Browsable API)</h4>
+                            <p>DRF предоставляет веб-интерфейс для тестирования API:</p>
+                            <pre><code>http://localhost:8000/api/articles/</code></pre>
+                            <p>Доступны формы для отправки запросов и просмотра результатов.</p>
+                        </div>
+                        
+                        <div class="test-card">
+                            <h4>2. Использование curl</h4>
+                            <pre><code class="language-bash"># Получение списка статей
+curl -X GET http://localhost:8000/api/articles/
+
+# Создание новой статьи
+curl -X POST http://localhost:8000/api/articles/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Token YOUR_TOKEN" \
+  -d '{"title": "Новая статья", "content": "Текст статьи", "author_id": 1}'
+
+# Обновление статьи
+curl -X PUT http://localhost:8000/api/articles/1/ \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Обновленный заголовок", "content": "Новый текст"}'
+
+# Удаление статьи
+curl -X DELETE http://localhost:8000/api/articles/1/</code></pre>
+                        </div>
+                        
+                        <div class="test-card">
+                            <h4>3. Использование Python requests</h4>
+                            <pre><code class="language-python">import requests
+import json
+
+# Базовый URL API
+BASE_URL = "http://localhost:8000/api"
+
+# Получение токена аутентификации
+def get_auth_token(username, password):
+    response = requests.post(
+        f"{BASE_URL}/api-token-auth/",
+        data={'username': username, 'password': password}
+    )
+    return response.json().get('token')
+
+# Примеры запросов
+token = get_auth_token('admin', 'password')
+
+# Заголовки с аутентификацией
+headers = {
+    'Authorization': f'Token {token}',
+    'Content-Type': 'application/json'
+}
+
+# GET запрос - получение статей
+response = requests.get(f"{BASE_URL}/articles/", headers=headers)
+articles = response.json()
+print(f"Найдено статей: {len(articles)}")
+
+# POST запрос - создание статьи
+new_article = {
+    'title': 'Моя первая статья через API',
+    'content': 'Содержание статьи...',
+    'author_id': 1
+}
+response = requests.post(
+    f"{BASE_URL}/articles/", 
+    headers=headers, 
+    data=json.dumps(new_article)
+)
+if response.status_code == 201:
+    print("Статья успешно создана!")
+    article_id = response.json()['id']
+    
+    # PUT запрос - обновление статьи
+    updated_data = {'title': 'Обновленный заголовок'}
+    response = requests.put(
+        f"{BASE_URL}/articles/{article_id}/",
+        headers=headers,
+        data=json.dumps(updated_data)
+    )</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="api-responses">
+                    <h3>Примеры ответов API</h3>
+                    
+                    <div class="response-examples">
+                        <div class="response-card">
+                            <h4>GET /api/articles/ (список)</h4>
+                            <pre><code class="language-json">{
+  "count": 42,
+  "next": "http://localhost:8000/api/articles/?page=2",
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "title": "Введение в Django REST Framework",
+      "content": "Полное руководство...",
+      "author": {
+        "id": 1,
+        "username": "admin",
+        "email": "admin@example.com"
+      },
+      "created_at": "2024-01-15T10:30:00Z",
+      "updated_at": "2024-01-16T14:20:00Z",
+      "is_published": true,
+      "views": 150
+    },
+    {
+      "id": 2,
+      "title": "REST API Best Practices",
+      "content": "Лучшие практики...",
+      "author": {
+        "id": 2,
+        "username": "developer",
+        "email": "dev@example.com"
+      },
+      "created_at": "2024-01-14T09:15:00Z",
+      "updated_at": "2024-01-14T09:15:00Z",
+      "is_published": true,
+      "views": 85
+    }
+  ]
+}</code></pre>
+                        </div>
+                        
+                        <div class="response-card">
+                            <h4>POST /api/articles/ (создание)</h4>
+                            <p>Успешный ответ (201 Created):</p>
+                            <pre><code class="language-json">{
+  "id": 3,
+  "title": "Новая статья",
+  "content": "Содержание новой статьи...",
+  "author": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com"
+  },
+  "created_at": "2024-01-17T11:45:00Z",
+  "updated_at": "2024-01-17T11:45:00Z",
+  "is_published": false,
+  "views": 0
+}</code></pre>
+                            
+                            <p>Ошибка валидации (400 Bad Request):</p>
+                            <pre><code class="language-json">{
+  "title": ["Это поле обязательно."],
+  "content": ["Это поле обязательно."],
+  "author": ["Требуется указать автора."]
+}</code></pre>
+                        </div>
+                        
+                        <div class="response-card">
+                            <h4>Ошибки API</h4>
+                            <p>404 Not Found:</p>
+                            <pre><code class="language-json">{
+  "detail": "Страница не найдена."
+}</code></pre>
+                            
+                            <p>403 Forbidden (нет прав):</p>
+                            <pre><code class="language-json">{
+  "detail": "У вас недостаточно прав для выполнения этого действия."
+}</code></pre>
+                            
+                            <p>401 Unauthorized (нет аутентификации):</p>
+                            <pre><code class="language-json">{
+  "detail": "Учетные данные не были предоставлены."
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Сериализаторы -->
+            <section id="serializers" class="content-section">
+                <h2 class="section-heading">🔧 Сериализаторы в DRF</h2>
+                
+                <div class="serializers-intro">
+                    <h3>Что такое сериализаторы?</h3>
+                    <p><strong>Сериализаторы</strong> в DRF преобразуют сложные типы данных (модели Django, QuerySets) в Python примитивы, которые могут быть легко преобразованы в JSON, XML или другие форматы. Также они выполняют десериализацию — преобразование входящих данных в Python объекты.</p>
+                    
+                    <div class="serialization-flow">
+                        <h4>Процесс сериализации/десериализации:</h4>
+                        <div class="flow">
+                            <div class="flow-item">
+                                <div class="flow-box">Модель Django</div>
+                                <div class="flow-arrow">→</div>
+                            </div>
+                            <div class="flow-item">
+                                <div class="flow-box">Сериализатор</div>
+                                <div class="flow-arrow">→</div>
+                            </div>
+                            <div class="flow-item">
+                                <div class="flow-box">JSON/XML</div>
+                                <div class="flow-arrow">↔</div>
+                            </div>
+                            <div class="flow-item">
+                                <div class="flow-box">Клиент</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="serializer-types">
+                    <h3>Типы сериализаторов</h3>
+                    
+                    <div class="serializer-grid">
+                        <div class="serializer-card">
+                            <h4>ModelSerializer</h4>
+                            <p>Автоматическое создание на основе модели</p>
+                            <pre><code class="language-python">class ArticleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Article
+        fields = '__all__'  # Все поля
+        # fields = ['id', 'title', 'content']  # Конкретные поля
+        # exclude = ['created_at']  # Исключить поля
+        
+        # Дополнительные настройки
+        read_only_fields = ['id', 'created_at']
+        extra_kwargs = {
+            'title': {'required': True},
+            'content': {'write_only': True}
+        }</code></pre>
+                        </div>
+                        
+                        <div class="serializer-card">
+                            <h4>Serializer</h4>
+                            <p>Ручное определение полей</p>
+                            <pre><code class="language-python">class UserSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    username = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    date_joined = serializers.DateTimeField(read_only=True)
+    
+    def create(self, validated_data):
+        return User.objects.create(**validated_data)
+    
+    def update(self, instance, validated_data):
+        instance.username = validated_data.get('username', instance.username)
+        instance.email = validated_data.get('email', instance.email)
+        instance.save()
+        return instance</code></pre>
+                        </div>
+                        
+                        <div class="serializer-card">
+                            <h4>Вложенные сериализаторы</h4>
+                            <p>Сериализация связанных объектов</p>
+                            <pre><code class="language-python">class CommentSerializer(serializers.ModelSerializer):
+    author = UserSerializer(read_only=True)
+    
+    class Meta:
+        model = Comment
+        fields = ['id', 'content', 'author', 'created_at']
+
+class ArticleDetailSerializer(serializers.ModelSerializer):
+    author = UserSerializer(read_only=True)
+    comments = CommentSerializer(many=True, read_only=True)
+    tags = serializers.StringRelatedField(many=True)
+    
+    class Meta:
+        model = Article
+        fields = ['id', 'title', 'content', 'author', 
+                 'comments', 'tags', 'created_at']</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="serializer-fields">
+                    <h3>Типы полей сериализаторов</h3>
+                    
+                    <div class="fields-grid">
+                        <div class="field-card">
+                            <h4>Базовые поля</h4>
+                            <pre><code class="language-python">CharField(max_length=100)
+IntegerField(min_value=0, max_value=100)
+BooleanField(default=True)
+FloatField()
+DecimalField(max_digits=10, decimal_places=2)
+DateTimeField(format='%Y-%m-%d %H:%M:%S')
+EmailField()
+URLField()
+UUIDField()</code></pre>
+                        </div>
+                        
+                        <div class="field-card">
+                            <h4>Связанные поля</h4>
+                            <pre><code class="language-python">PrimaryKeyRelatedField(
+    queryset=User.objects.all()
+)
+StringRelatedField()  # __str__ модели
+SlugRelatedField(
+    slug_field='username',
+    queryset=User.objects.all()
+)
+HyperlinkedRelatedField(
+    view_name='user-detail',
+    queryset=User.objects.all()
+)</code></pre>
+                        </div>
+                        
+                        <div class="field-card">
+                            <h4>Специальные поля</h4>
+                            <pre><code class="language-python">SerializerMethodField()  # Вычисляемые поля
+ListField(child=CharField())
+DictField()
+FileField(max_length=100)
+ImageField(max_length=100)
+JSONField()</code></pre>
+                        </div>
+                        
+                        <div class="field-card">
+                            <h4>Методные поля</h4>
+                            <pre><code class="language-python">class ArticleSerializer(serializers.ModelSerializer):
+    excerpt = serializers.SerializerMethodField()
+    comment_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Article
+        fields = ['title', 'content', 'excerpt', 'comment_count']
+    
+    def get_excerpt(self, obj):
+        """Возвращает первые 100 символов контента"""
+        return obj.content[:100] + '...' if len(obj.content) > 100 else obj.content
+    
+    def get_comment_count(self, obj):
+        """Количество комментариев к статье"""
+        return obj.comments.count()</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ViewSets -->
+            <section id="viewsets" class="content-section">
+                <h2 class="section-heading">👁️ ViewSets и Роутеры</h2>
+                
+                <div class="viewsets-intro">
+                    <h3>Что такое ViewSets?</h3>
+                    <p><strong>ViewSets</strong> — это специальный тип представлений в DRF, который объединяет логику для набора связанных действий (list, create, retrieve, update, partial_update, destroy) в одном классе. Они работают в паре с роутерами для автоматической генерации URL паттернов.</p>
+                    
+                    <div class="info-box">
+                        <strong>🎯 Преимущества ViewSets:</strong> Меньше кода, автоматическая маршрутизация, согласованность API, легкое добавление кастомных действий.
+                    </div>
+                </div>
+                
+                <div class="viewset-types">
+                    <h3>Типы ViewSets</h3>
+                    
+                    <div class="viewset-grid">
+                        <div class="viewset-card">
+                            <h4>ModelViewSet</h4>
+                            <p>Полный CRUD для модели</p>
+                            <pre><code class="language-python">class ArticleViewSet(viewsets.ModelViewSet):
+    queryset = Article.objects.all()
+    serializer_class = ArticleSerializer
+    permission_classes = [IsAuthenticated]
+    
+    # Автоматически предоставляет:
+    # - list()    → GET /articles/
+    # - create()  → POST /articles/
+    # - retrieve() → GET /articles/{id}/
+    # - update()  → PUT /articles/{id}/
+    # - partial_update() → PATCH /articles/{id}/
+    # - destroy() → DELETE /articles/{id}/</code></pre>
+                        </div>
+                        
+                        <div class="viewset-card">
+                            <h4>ReadOnlyModelViewSet</h4>
+                            <p>Только чтение (list и retrieve)</p>
+                            <pre><code class="language-python">class ArticleReadOnlyViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Article.objects.filter(is_published=True)
+    serializer_class = ArticleSerializer
+    
+    # Предоставляет только:
+    # - list()    → GET /articles/
+    # - retrieve() → GET /articles/{id}/</code></pre>
+                        </div>
+                        
+                        <div class="viewset-card">
+                            <h4>GenericViewSet</h4>
+                            <p>Базовый класс с mixins</p>
+                            <pre><code class="language-python">from rest_framework import mixins
+
+class ArticleViewSet(mixins.CreateModelMixin,
+                    mixins.RetrieveModelMixin,
+                    mixins.UpdateModelMixin,
+                    mixins.DestroyModelMixin,
+                    viewsets.GenericViewSet):
+    # Кастомная комбинация действий
+    queryset = Article.objects.all()
+    serializer_class = ArticleSerializer</code></pre>
+                        </div>
+                        
+                        <div class="viewset-card">
+                            <h4>ViewSet</h4>
+                            <p>Базовый класс для кастомных ViewSets</p>
+                            <pre><code class="language-python">class ReportViewSet(viewsets.ViewSet):
+    """Кастомный ViewSet для отчетов"""
+    
+    def list(self, request):
+        # GET /reports/
+        reports = generate_reports()
+        serializer = ReportSerializer(reports, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def monthly(self, request):
+        # GET /reports/monthly/
+        monthly_report = generate_monthly_report()
+        return Response(monthly_report)</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="routers-section">
+                    <h3>Роутеры DRF</h3>
+                    
+                    <div class="router-types">
+                        <div class="router-card">
+                            <h4>DefaultRouter</h4>
+                            <p>Стандартный роутер с корневым представлением</p>
+                            <pre><code class="language-python">from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register(r'articles', ArticleViewSet, basename='article')
+router.register(r'users', UserViewSet, basename='user')
+
+urlpatterns = router.urls
+
+# Создает следующие URL:
+# /articles/           - список статей
+# /articles/{pk}/      - детальная статья
+# /users/              - список пользователей
+# /users/{pk}/         - детальный пользователь
+# /api-root/           - корень API (список endpoints)</code></pre>
+                        </div>
+                        
+                        <div class="router-card">
+                            <h4>SimpleRouter</h4>
+                            <p>Упрощенный роутер без корневого представления</p>
+                            <pre><code class="language-python">from rest_framework.routers import SimpleRouter
+
+router = SimpleRouter()
+router.register(r'articles', ArticleViewSet)
+
+urlpatterns = router.urls
+
+# Создает:
+# /articles/           - список
+# /articles/{pk}/      - детально</code></pre>
+                        </div>
+                        
+                        <div class="router-card">
+                            <h4>Кастомные маршруты</h4>
+                            <p>Добавление дополнительных маршрутов</p>
+                            <pre><code class="language-python">from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register(r'articles', ArticleViewSet)
+
+# Дополнительные маршруты
+extra_patterns = [
+    path('statistics/', StatisticsView.as_view(), name='statistics'),
+    path('search/', SearchView.as_view(), name='search'),
+]
+
+urlpatterns = [
+    path('', include(router.urls)),
+    path('', include(extra_patterns)),
+    
+    # Кастомный маршрут для ViewSet
+    path('articles/&lt;int:pk>/publish/', 
+         ArticleViewSet.as_view({'post': 'publish'}), 
+         name='article-publish'),
+]</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="custom-actions">
+                    <h3>Кастомные действия в ViewSets</h3>
+                    
+                    <div class="code-example">
+                        <pre><code class="language-python">class ArticleViewSet(viewsets.ModelViewSet):
+    queryset = Article.objects.all()
+    serializer_class = ArticleSerializer
+    
+    @action(detail=True, methods=['post'])
+    def publish(self, request, pk=None):
+        """Публикация статьи"""
+        article = self.get_object()
+        article.is_published = True
+        article.save()
+        return Response({'status': 'Статья опубликована'})
+    
+    @action(detail=True, methods=['post'])
+    def like(self, request, pk=None):
+        """Лайк статьи"""
+        article = self.get_object()
+        article.likes += 1
+        article.save()
+        return Response({'likes': article.likes})
+    
+    @action(detail=False, methods=['get'])
+    def published(self, request):
+        """Список опубликованных статей"""
+        published = Article.objects.filter(is_published=True)
+        page = self.paginate_queryset(published)
+        
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        
+        serializer = self.get_serializer(published, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'], url_path='search/(?P&lt;query&gt;[^/.]+)')
+    def search(self, request, query=None):
+        """Поиск статей"""
+        articles = Article.objects.filter(title__icontains=query)
+        serializer = self.get_serializer(articles, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['get'], url_name='stats')
+    def statistics(self, request, pk=None):
+        """Статистика статьи"""
+        article = self.get_object()
+        stats = {
+            'views': article.views,
+            'likes': article.likes,
+            'comments': article.comments.count(),
+            'shares': article.shares,
+        }
+        return Response(stats)</code></pre>
+                    </div>
+                    
+                    <div class="action-urls">
+                        <h4>Созданные URL для кастомных действий:</h4>
+                        <ul>
+                            <li><code>POST /articles/1/publish/</code> - публикация статьи</li>
+                            <li><code>POST /articles/1/like/</code> - лайк статьи</li>
+                            <li><code>GET /articles/published/</code> - опубликованные статьи</li>
+                            <li><code>GET /articles/search/django/</code> - поиск статей</li>
+                            <li><code>GET /articles/1/statistics/</code> - статистика статьи</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Навигация -->
+        <div class="theory-navigation">
+            <a href="topic4-3-theory.html" class="nav-button prev">← Работа с файлами</a>
+            <a href="../index.html" class="nav-button home">На главную</a>
+        </div>
+
+        <footer class="theory-footer">
+            <p>&copy; 2025 ЭУМК "Фреймворк Django для веб-разработки". Введение в REST API.</p>
+        </footer>
+    </div>
+
+    <script src="../js/code-highlight.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        });
+    </script>
+</body>
+</html>
